@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.23"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.24"' "$SRC/project.yml"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           # v14.15 audit+smooth+query: tab far-jump, plane
           # drag isolation, streaming first screen, crop rotate.
@@ -113,6 +113,9 @@ jobs:
           grep -q 'v14.23Fix' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.23Fix' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.23 查项修复' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.24CropPinchAllow' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'cropPinchStartScale' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.24 编译检查修复' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q '^struct LocalRestockHistoryRecord' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           if grep -q '^private struct LocalRestockHistoryRecord' "$SRC/TylerRestockClean147/PosPalAPI3.swift"; then echo "LocalRestockHistoryRecord must not be private"; exit 1; fi
           if grep -q 'v14.18CardFullWidth' "$SRC/TylerRestockClean147/ContentView.swift"; then
@@ -301,7 +304,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "162"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "163"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -433,8 +436,11 @@ jobs:
           grep -q 'v11.7SmallCodeCentrePriority' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v11.7VisionNoStarve' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'width: 0.35, height: 0.35' "$SRC/TylerRestockClean147/ScannerView.swift"
+          # v14.24: FreeCropView crop pinch (MagnificationGesture +
+          # cropPinchStartScale) is allowed; scanner manual zoom
+          # controls stay banned below.
           if grep -RInE 'UIPinchGestureRecognizer|handlePinch|pinchStartZoom|neutralZoomFactor|globalZoomFactor' --include='*.swift' "$SRC/TylerRestockClean147"; then
-            echo "Manual zoom control must stay deleted (v11.8 silent fallback only)"; exit 1
+            echo "Manual scanner zoom control must stay deleted (v11.8 silent fallback only; crop pinch allowed)"; exit 1
           fi
           grep -q 'v11.7ArsenalUnlockTop' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q '批准解锁电脑' "$SRC/TylerRestockClean147/SheetsView.swift"
@@ -611,8 +617,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.23" || { echo "CFBundleShortVersionString must be 14.23, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "162" || { echo "CFBundleVersion must be 162, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.24" || { echo "CFBundleShortVersionString must be 14.24, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "163" || { echo "CFBundleVersion must be 163, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
