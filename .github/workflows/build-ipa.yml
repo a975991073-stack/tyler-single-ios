@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.15"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.16"' "$SRC/project.yml"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           # v14.15 audit+smooth+query: tab far-jump, plane
           # drag isolation, streaming first screen, crop rotate.
@@ -85,6 +85,19 @@ jobs:
           grep -q 'v14.15QueryFast' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.15CropRotate' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.15 全功能审计' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.16 detailed audit: biz summary six ranges
+          # big red, employee perm default-deny, empty
+          # states, PDF fresh exported rows.
+          grep -q 'v14.16BizSummarySix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.16BizSummarySix' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'Text("本周").tag(5)' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'size: 26, weight: .heavy' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.16EmployeePermDefaultDeny' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.16EmptyStates' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '没搜到机型' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.16PdfExportFreshRows' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'v14.16PdfExportFreshRows' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.16 详细审计修复' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.8OriginalFast' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'v14.10CreatePretty' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'v14.11ScannerTopAlign' "$SRC/TylerRestockClean147/ScannerView.swift"
@@ -256,7 +269,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "154"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "155"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -566,8 +579,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.15" || { echo "CFBundleShortVersionString must be 14.15, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "154" || { echo "CFBundleVersion must be 154, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.16" || { echo "CFBundleShortVersionString must be 14.16, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "155" || { echo "CFBundleVersion must be 155, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
