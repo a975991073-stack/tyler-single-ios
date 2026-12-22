@@ -1,0 +1,568 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      # Only the zip triggers a build. Uploading this workflow file
+      # itself must NOT trigger one, so the order is: (1) overwrite
+      # .github/workflows/build-ipa.yml in the repo, (2) overwrite
+      # tyler-restock-ios.zip, which then builds with the new flow.
+      - 'tyler-restock-ios.zip'
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      # No actions/cache anywhere in this workflow, and nothing is
+      # built inside the checked-out workspace: the zip is extracted
+      # into a brand-new per-run directory under RUNNER_TEMP and
+      # DerivedData lives there too, so no committed file, stale
+      # unzip residue or cached build product can leak into the app.
+      - name: Extract zip into a brand-new directory
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/tyler-clean147-src-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          rm -rf "$SRC"
+          mkdir -p "$SRC"
+          ls -lh tyler-restock-ios.zip
+          shasum -a 256 tyler-restock-ios.zip
+          unzip -o tyler-restock-ios.zip -d "$SRC"
+          find "$SRC" -maxdepth 2 -print
+          test -f "$SRC/project.yml"
+          test -d "$SRC/TylerRestockClean147"
+          python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean147"
+          if find "$SRC" -name 'AppState.swift' | grep -q .; then
+            echo "Stale AppState.swift inside zip"; exit 1
+          fi
+          if grep -RInE 'AppState|HistoryItem|HistoryEntry' --include='*.swift' "$SRC"; then
+            echo "Stale AppState/History references inside zip"; exit 1
+          fi
+          # v8.5: Actions #38 failed in TylerRestock/App/ContentView.swift
+          # with a bare Text(status) -- that tree is not in this zip at
+          # all (status bar is Text(api.status) in TylerRestockClean147),
+          # so a stale committed TylerRestock/ tree was compiled instead.
+          # Fail loudly if either ever reappears inside the zip.
+          if [ -d "$SRC/TylerRestock" ]; then
+            echo "Stale TylerRestock/ tree inside zip"; exit 1
+          fi
+          # v11.4: any TylerRestockClean* tree other than
+          # Clean147 is current; older trees are stale residue and
+          # must never be compiled alongside the new code.
+          for d in "$SRC"/TylerRestockClean*; do
+            [ -e "$d" ] || continue
+            if [ "$(basename "$d")" != "TylerRestockClean147" ]; then
+              echo "Stale $(basename "$d")/ tree inside zip"; exit 1
+            fi
+          done
+          if grep -RInE 'Text\(status\)' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Bare Text(status): status lives on api (api.status)"; exit 1
+          fi
+          # v11.4: boss perms + cloud approval + Arsenal + Face ID must be
+          # present, and NO signing private key may ever be
+          # in this public source (public keys only; boss
+          # signing key is code-derived at runtime).
+          grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'CloudApproval' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'cloudSubmitAndPoll' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.11"' "$SRC/project.yml"
+          grep -q 'v14.8OriginalFast' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.10CreatePretty' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.11ScannerTopAlign' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.11LoginSpeed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.10ScanBoost' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.8NameCnRetry' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.7CreateCompact' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.2OpLogNewestFirst' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v14.2ExtPlusVisualBig' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.3NameSyncByDevice' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.4TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.4TranslateAndroidToken' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'v14.4CardCompactTop' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.4ImageTapReal' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.4PickerSortReverse' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.5ExtScanCancelFreeze' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v14.5ExtScanCancelFreeze' "$SRC/TylerRestockClean147/SheetsView.swift"
+          # v14.6NameOneBox: create+edit 品名中英文合一个框,
+          # pause/return translates in place, code after two
+          # spaces, return adds # and jumps to 售价 (create) /
+          # syncs (edit); manual English never overwritten.
+          grep -q 'v14.6NameOneBox' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.6NameOneBox' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.6NameOneBox' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'translateNameKeepingCode' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'submitCreateName' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'autoTranslateEdit' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '打中文自动翻英文，或直接打英文' "$SRC/TylerRestockClean147/SheetsView.swift"
+          if grep -RInE 'createChineseName|中文品名|英文品名|case chinese|case english' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Old two-box name fields must stay deleted (v14.6)"; exit 1
+          fi
+          # v14.6TranslateCacheV4: zh->en cache persisted +
+          # size-token validated, EN->ZH nameCnCacheV4 kept.
+          grep -q 'v14.6TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.6TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'translateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'nameCnCacheV4' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.0TranslateSizeGuard' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          # v14.6AuditMerge: duplicate keyboard toolbar gone,
+          # 还差 rides above 创建, 分类 row first, recent
+          # suppliers first, dead create states deleted.
+          grep -q 'v14.6AuditMerge' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.6AuditMerge' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'createSupplierItems' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'func submitSearch' "$SRC/TylerRestockClean147/ContentView.swift"
+          if grep -q 'ToolbarItemGroup(placement: .keyboard)' "$SRC/TylerRestockClean147/SheetsView.swift"; then echo "Duplicate create keyboard toolbar must stay deleted (v14.6)"; exit 1; fi
+          grep -q 'v14.6 新增/编辑品名中英文合一个框' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.6UploadTButton: dual-use T capsule -- normally
+          # image count (tap refreshes), while background
+          # photos upload it shows up-arrow+N (tap manually
+          # retries), red when a queued photo has failed an
+          # attempt. NO extra capsule beside the green dot.
+          grep -q 'v14.6UploadTButton' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.6UploadTButton' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'uploadingImageCount > 0' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'var uploadingImageCount' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'var hasFailedImageUpload' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'hasFailedImageUpload' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'retryAllPendingImageUploads' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '失败变红' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'v14.6UploadCapsule\|绿点旁小胶囊' "$SRC/TylerRestockClean147/ContentView.swift" "$SRC/TylerRestockClean147/TabsView.swift"; then echo "Green-dot upload capsule must stay deleted, T button is dual-use (v14.6)"; exit 1; fi
+          # v14.6PhotoCompress800: longest side 800px, adaptive
+          # quality to ~80-120KB (was 1200px/~254-320KB);
+          # legacy queued big photos recompressed + saved back.
+          grep -q 'v14.6PhotoCompress800' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'let maxSide: CGFloat = 800' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q '120 \* 1024' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          if grep -q 'let maxSide: CGFloat = 1200\|320 \* 1024\|340 \* 1024' "$SRC/TylerRestockClean147/PosPalAPI2.swift"; then echo "Old 1200px/320KB photo compression must stay deleted (v14.6)"; exit 1; fi
+          grep -q '长边800' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.6UploadConcurrency2: max 2 background uploads at
+          # once, gated inside performPendingImageUpload so
+          # startNow + overlapping resumes cannot bypass it.
+          grep -q 'v14.6UploadConcurrency2' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'v14.6UploadConcurrency2' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'maxParallelImageUploads' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q '最多同时传2张' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v13.7ImageTapFix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v13.7PlaneIcons' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v13.7RestockStockRight' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v13.7ScannerAlign' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v13.7ScanOpenBlur' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v13.7ArsenalAudit' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v13.8AboutVersion' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v13.8AboutVersion' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'AboutVersionSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '关于版本' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v13.9AboutWeChatQR' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.0TranslateSizeGuard' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'nameCnCacheV4' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.0AuditKick' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.0SearchSpeed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.0ShortPageStop' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.1ExtPlusHit44' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.1CloneCopyHit' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.1ExtGenerate' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q '生成条码' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q '作者：TYLER CHEN' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'BUG以及功能异常请联系：cyxdady' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'Image("WeChatQR")' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'weixin://' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'LSApplicationQueriesSchemes: \[weixin\]' "$SRC/project.yml"
+          test -f "$SRC/TylerRestockClean147/Assets.xcassets/WeChatQR.imageset/wechat-qr.png"
+          test -f "$SRC/TylerRestockClean147/Assets.xcassets/WeChatQR.imageset/Contents.json"
+          grep -q 'wechat-qr.png' "$SRC/TylerRestockClean147/Assets.xcassets/WeChatQR.imageset/Contents.json"
+          if grep -q '作者：Tyl[e]r\|联系方式：cyxdad[y]' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'old about copy must stay deleted (v13.9)'; exit 1; fi
+          grep -q '已复制' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '更新说明' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v13.9ProjectYmlClean143: no stale previous-tree path in project.yml or source
+          if grep -q 'TylerRestockClean14[0-5]' "$SRC/project.yml"; then echo 'stale previous-tree path in project.yml'; exit 1; fi
+          if grep -RIn 'TylerRestockClean14[0-5]' --include='*.swift' "$SRC/TylerRestockClean147"; then echo 'stale previous-tree path in source'; exit 1; fi
+          grep -q 'TylerRestockClean147/TylerRestockApp.swift' "$SRC/project.yml"
+          grep -q 'GunIconView' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'PropellerPlaneView' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'biometricAllowed' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'RestockXlsx' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'epochMismatch' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'BarcodeCheck.normalize' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v12.4CodePresenceGate' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'leadingZeroVariant' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'BarcodeCheck.leadingZeroVariant' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '前导零互查命中' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '两个零形式都是' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'createPromptBarcode = kw' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '已进入军火库' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q '谁进过军火库' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'ExportSupplierPickerSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'title: "导出预览"' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'setRestockSyncNote("已同步")' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'variantParallel' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'TylerConfirmSheet' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'confirmHeight' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'finishExportPreview' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'scrollToCardRequest' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'isBarcodeLike' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'unknownBarcode' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'unknownBarcodeOverlay' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'fromScan || Self.isBarcodeLike(kw)' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'must NOT auto-select' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '没找到这个条码' "$SRC/TylerRestockClean147/ContentView.swift"
+          if grep -q '近距微距中\|点近距' "$SRC/TylerRestockClean147/ScannerView.swift"; then
+            echo "Macro/近距 switch UI must stay deleted (1x default, silent 0.5 fallback)"; exit 1
+          fi
+          grep -q 'VNDetectBarcodesRequest' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'updateExposureRescue' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'visionPassCount' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'VNDetectBarcodesRequestRevision3' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'preferredVideoStabilizationMode' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q '任意位置都能扫' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'minAvailableVideoZoomFactor' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.8ScanDefault1xAutoHalf' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q '让他重验' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'arsenal-reverify' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'arsenal-rerealname' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'bizSummary' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'derived-pub' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'referenceUpdatedText' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'arsenal-bossperms' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'BossPermissions' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'newBossDefault' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'saveBossPerms' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'BossPermSheet' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '没这个权限' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '自我防锁死' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'RestockActionButtonStyle' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'restockFilterInfoText' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'clearSupplierOptions' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
+            echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
+          fi
+          grep -q 'CURRENT_PROJECT_VERSION: "150"' "$SRC/project.yml"
+          # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
+          grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          # v11.1 补货图点击 + 补货帅版 + 日常框架加大 markers:
+          # no-photo tap uploads, photo tap opens large view
+          # with 换图/删图, navy/gold handsome restock page,
+          # enlarged daily card with full-width stock row.
+          grep -q 'case restock(productId' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'uploadRestockImage' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'uploadRestockImage' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'deleteRestockImage' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'onPhotoTap' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'onReplacePhoto' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'canDeletePhoto' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '戳我传图' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'RestockHandsomeCard' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'RestockTitleBand' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'RestockSubmitButtonStyle' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'Full-width stock row' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'size: 84' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'NoPhotoThumb(size: 64)' "$SRC/TylerRestockClean147/TabsView.swift"; then
+            echo "Old small daily restock thumb must stay deleted (v11.1 enlarged)"; exit 1
+          fi
+          if grep -q 'SectionTitle(icon: "cart", title: "日常补货")' "$SRC/TylerRestockClean147/TabsView.swift"; then
+            echo "Plain daily restock title must stay deleted (v11.1 handsome band)"; exit 1
+          fi
+          # v11.8 商品卡照安卓v3.49定版 markers:
+          # 品名/条码/条码图左, 图片+新增商品右上;
+          # 操作记录条全宽紧跟顶部; 供货商左/分类右
+          # (分类稍靠左留边16pt, 不贴最右);
+          # 进价|单位|库存一行 (单位76pt紧凑, 库存
+          # 36pt靠右124pt槽最高优先级空间够);
+          # 售价大字整宽, 售价两字靠R附近,
+          # Selling Price小字在售价下面.
+          grep -q 'v11.8CardAndroid349' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'cardOpLogFullWidthUnderTop' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'cardSupplierLeftCategoryRight' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v13.1CardCompactNoOrig' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'frame(width: 150, alignment: .trailing)' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'frame(width: 88, alignment: .leading)' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'frame(height: 38)' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'frame(height: 84)' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'Text("Selling Price")' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v11.5CardWholePullUp' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'cardWholePullUp' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'CardView(padding: 8)' "$SRC/TylerRestockClean147/ContentView.swift"
+          if grep -q 'v11.4CardLayoutFirstRow\|cardSupplierBuyStockFirstRow\|cardUnitCategoryUnderImageAdd\|cardUnitCategoryCompact\|cardBuySlightLeft96\|v11.4CardLayoutPullUp\|cardSupplierBuyStockSingleRowPullUp8\|v11.6CardMetaAboveOpLog\|frame(width: 72, alignment: .leading)\|frame(width: 186, alignment: .leading)' "$SRC/TylerRestockClean147/ContentView.swift"; then
+            echo "Old v11.7 card layout must stay deleted (v11.8安卓v3.49定版)"; exit 1
+          fi
+          if grep -q 'offset(y: -8)' "$SRC/TylerRestockClean147/ContentView.swift"; then
+            echo "Old v11.4 offset pull-up must stay deleted (v11.5 whole card)"; exit 1
+          fi
+          # v11.6 全面自排查 markers (Android v3.56 parity):
+          grep -q 'v11.8HeaderVersion' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v11.6PropellerTop' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v11.6UnknownHeight' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v11.6RestockButtonsAndroid' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.6SheetHandoff' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.6ExportPreviewCache' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v11.6DeadCodeRemoved' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.6DeadCodeRemoved' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -RInE 'DataScannerRepresentable|PdfPreviewSheet|ScanCorners|import VisionKit|import QuickLook' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Dead scanner/preview code must stay deleted (v11.6)"; exit 1
+          fi
+          if grep -RInE '点开选择机型|更多资料|WWWW|改名字|近距|微距' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Old residue must stay deleted (v11.6)"; exit 1
+          fi
+          if grep -RInE '\.alert\(|confirmationDialog|UIAlertController' --include='*.swift' --exclude='TylerRestockApp.swift' "$SRC/TylerRestockClean147"; then
+            echo "System alert must stay deleted (handsome sheets only)"; exit 1
+          fi
+          grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
+          grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
+          # v11.7 性能 markers: tab ghost fix, hidden
+          # page timers, no full-redraw poll.
+          # v11.8 same-version additions (chen): product
+          # card Android v3.49定版 (markers above, layout
+          # untouched since); scanner default 1x main with
+          # silent 0.5 fallback + session prewarm + first-
+          # frame Vision; restock groups expanded by
+          # default + daily card restored; print queue
+          # merge same product+plane (无价/带价 distinct);
+          # print tab batch-only; print-price chain audit.
+          # No manual zoom control, no auto torch.
+          grep -q 'v11.7TabGhostFix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v11.7TabGhostFix' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'shouldRenderPage' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'visitedTabs' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'pageBackground' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v11.7HiddenPageTimers' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.7HiddenPageTimers' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'tab == .config' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.7NoFullRedrawPoll' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'func setRestockSyncNote' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v11.8ScanDefault1xAutoHalf' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'maybeRotateLens' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'defaultZoomFactor' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'wideZoomFactor' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'enforcePinnedZoom' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.8ScannerPrewarm' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'configureSharedSessionIfNeeded' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'ScannerPrewarm.shared.prewarm' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v11.8FirstFrameVision' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'firstFrameAt' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -q 'v11.7FixedHalfZoomNoSwitch\|enforceFixedZoom\|0.5广角全屏' "$SRC/TylerRestockClean147/ScannerView.swift"; then
+            echo "Old fixed-0.5 scanner must stay deleted (v11.8 1x default + silent 0.5 fallback)"; exit 1
+          fi
+          grep -q 'v11.8RestockGroupsDefaultExpanded' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'restockFoldOverride\[sup\] ?? false' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.8RestockDailyCardRestored' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'showHeroPhoto = true' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'showLargeImage = true' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.8PrintQueueMergeSame' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'enqueuePrintQueueItem' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'mergePrintQueueDuplicates' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'printQueueMergeKey' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'noprice' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          if grep -q 'printLabelCard\|title: "打印价签"' "$SRC/TylerRestockClean147/TabsView.swift"; then
+            echo "Standalone print area must stay deleted (v11.8 batch only, card planes untouched)"; exit 1
+          fi
+          grep -q 'v11.8PrintPriceChain' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q 'v11.8PrintPriceChain' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'printPriceMidSmall = true' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'kind != .big && noPrice' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'virtualDeviceSwitchOverVideoZoomFactors' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'lensStatusText' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.7NoAutoTorch' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.7HighResFrame' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'selectHighResUltraWideFormat' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.7SmallCodeCentrePriority' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v11.7VisionNoStarve' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'width: 0.35, height: 0.35' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -RInE 'UIPinchGestureRecognizer|handlePinch|pinchStartZoom|neutralZoomFactor|globalZoomFactor' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Manual zoom control must stay deleted (v11.8 silent fallback only)"; exit 1
+          fi
+          grep -q 'v11.7ArsenalUnlockTop' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '批准解锁电脑' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'canApprove: api.permAllowed("lockPC")' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'api.permAllowed("lockPC")' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v11.7UnlockChainFix' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '"approve": true' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '主动解锁电脑' "$SRC/TylerRestockClean147/SheetsView.swift"
+          if grep -q 'TorchControl.set(true' "$SRC/TylerRestockClean147/ScannerView.swift"; then
+            echo "Auto torch must stay deleted (manual only, v11.7)"; exit 1
+          fi
+          # v11.9 EOF根因 + 军火库帅版 + 身份头 + 扫码审计:
+          grep -q 'v11.9EOFRootFix' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'friendlyDesktopError' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'X-Tyler-DeviceId' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'X-Tyler-Actor' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'X-Tyler-DeviceId' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q 'payload\["requestId"\] = requestId' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'ArsenalSectionBand' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v11.9ArsenalHandsome' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'pairRejected' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'urgeCount' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'v12.1LensRotate1xHalf' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -q 'exposureTargetBias =' "$SRC/TylerRestockClean147/ScannerView.swift"; then echo "exposureTargetBias is get-only, use setExposureTargetBias"; exit 1; fi
+          grep -q 'v12.0ContinuousScanToggle' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q '连扫开' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'scanContinuous' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '一键清理缩略图缓存' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          if grep -q 'DesktopLockSection\|DesktopLockCard' "$SRC/TylerRestockClean147/SheetsView.swift"; then
+            echo "Old lock big-card must stay deleted (v11.9 log/lock row)"; exit 1
+          fi
+          # v12.1 双镜头轮换 + 小码centre-25 + 连扫勾选入队
+          # + 商品卡勾选框 + 扩展条码紧凑 + 卡方块放大:
+          grep -q 'v12.1LensRotate1xHalf' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'maybeRotateLens' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'lensIsWide' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'lensDwell = 0.8' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v12.1SmallCodeCentre25' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'width: 0.25, height: 0.25' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v12.1ContinuousScanEnqueue' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v12.1ContinuousScanEnqueue' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'handleContinuousScanHit' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'processContinuousScanQueue' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v12.1CardQueueCheckboxes' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v12.1ExtBarcodeCompact' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'extBarcodeSheetHeight' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v12.1ExtPlusNearBarcode' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'frame(width: 94, height: 94)' "$SRC/TylerRestockClean147/ContentView.swift"
+          if grep -RInE 'wideFallbackDone|maybeSwitchToWideFallback|queueKind' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Old one-way fallback / single-plane queue picker must stay deleted (v12.1)"; exit 1
+          fi
+          # v12.2 解锁跟进安卓 v3.61 / 桌面 v2.86:
+          grep -q 'v12.2UnlockParity361' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v12.2UnlockParity361' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v12.2UnlockParity361' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'sendUnlockApprove' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'result.code == 409' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '打开我的权限' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '电脑直接进主界面' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'reset.rejected' "$SRC/TylerRestockClean147/SheetsView.swift"
+          if grep -q '重输密码进\|批准驳回.*权限关着' "$SRC/TylerRestockClean147/SheetsView.swift"; then echo "Old retype-password / approve-gate unlock copy must stay deleted (v12.2)"; exit 1; fi
+          # v12.4 批量入队勾选只在打印页队列卡, 查询卡大块撤掉, 连扫保留:
+          grep -q '清空商品' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '当前商品' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'handleContinuousScanHit' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v12.6 同步安卓 v3.83 全功能:
+          grep -q 'v12.6StrongScan' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v12.6ContinuousOnce' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v12.6CrashLog' "$SRC/TylerRestockClean147/TylerRestockApp.swift"
+          grep -q 'v12.6CardSync' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v12.6PrintCards' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v12.6RestockLayout' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'PrintCardStore' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'handleContinuousScanHit' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'applyPrintQueueEdit' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '入列' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '清空商品' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '队列明细' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'Text("价格")' "$SRC/TylerRestockClean147/Theme.swift"
+          if grep -q 'headerPill(title: "加当前商品"' "$SRC/TylerRestockClean147/TabsView.swift"; then echo "加当前商品 must stay renamed 清空商品 (v12.6)"; exit 1; fi
+          if grep -q '连扫入队开\|命中自动入队' "$SRC/TylerRestockClean147/ContentView.swift"; then echo "Old continuous auto-enqueue copy must stay deleted (v12.6 add card)"; exit 1; fi
+          # v12.7 克隆不自动生成条码, 生成/扫码各一半 (照安卓 v3.84):
+          grep -q 'v12.7CloneScan' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v12.7CloneScan' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'autoGenerate: false' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '克隆新增（By Tyler）' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '扫新条码' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q '手输或扫码新条码（必填）' "$SRC/TylerRestockClean147/SheetsView.swift"
+          # v12.8 MainActor 隔离修复 (v12.7 云编译失败):
+          grep -q 'v12.8MainActorPrintQueue' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -A1 -q 'v12.8MainActorPrintQueue' "$SRC/TylerRestockClean147/TabsView.swift" && grep -q '@MainActor' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v12.9FastBuild split files kept; v13.0 restores -O
+          grep -q 'v12.9FastBuild' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v12.9FastBuild' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'SWIFT_OPTIMIZATION_LEVEL: "-O"' "$SRC/project.yml"
+          grep -q 'PrintCardsView.swift' "$SRC/project.yml"
+          grep -q 'ArsenalView.swift' "$SRC/project.yml"
+          grep -q 'PosPalAPI3.swift' "$SRC/project.yml"
+          # v13.0ScannerButtons (chen图): 取消 top-left, 手电筒
+          # bottom-left (old 取消 spot), 连扫 bottom-right
+          # (old 手电筒 spot); no overlap bottom-left.
+          grep -q 'v13.0ScannerButtons' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'cancelButton.frame = CGRect(x: 20, y: safe.top + 10' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'torchButton.frame = CGRect(x: 20, y: buttonY' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q '.padding(.trailing, 20)' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -q 'torchButton.frame = CGRect(x: bounds.width - 156' "$SRC/TylerRestockClean147/ScannerView.swift"; then echo "手电筒 must stay bottom-left (v13.0)"; exit 1; fi
+          # v13.2 补漏: 军火库解锁同步/补货弹窗/入列
+          # 合并归一化+确认/打印中禁清/商品卡排版.
+          grep -q 'v13.2UnlockSync' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v13.2UnlockSync' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'syncBossPermsToDesktop' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'syncMyBossPermsToDesktop' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'lockPCDenied' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'targetRole' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v13.2RestockPopup' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'RestockQtyPopupSheet' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'showRestockPopup = true' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v13.2PrintMergeNorm' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v13.2EnqueueConfirm' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'PrintCardEnqueueConfirmSheet' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v13.2ClearWhilePrinting' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v13.2ClearWhilePrinting' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v13.2CardLayout' "$SRC/TylerRestockClean147/ContentView.swift"
+          if grep -q '"managePerms", "lockPC"' "$SRC/TylerRestockClean147/Models.swift"; then echo "new boss lockPC must stay ON (v13.2)"; exit 1; fi
+          # v13.3ArsenalPlan: one computer card (lock+unlock),
+          # pending first, log in tools, no lock in stats row.
+          grep -q 'v13.3ArsenalPlan' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v13.3ArsenalPlan' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'DesktopUnlockSection(api: api, lockRefreshTick:' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'lockButtonTitle' "$SRC/TylerRestockClean147/SheetsView.swift"
+          # v13.4CircularRefFix: saveNamedCache opening brace
+          # must not be swallowed by a trailing comment.
+          grep -q 'v13.4CircularRefFix' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'func saveNamedCache(_ key: String, _ list: \[NamedUid\]) {' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v13.5SessionInternal' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          if grep -q 'private let session: URLSession' "$SRC/TylerRestockClean147/PosPalAPI.swift"; then echo "session must stay internal for PosPalAPI2 extension (v13.7)"; exit 1; fi
+          grep -q '⏳ 待审核' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Signing private key material inside zip"; exit 1
+          fi
+          echo "Swift files to compile:"
+          ls -1 "$SRC/TylerRestockClean147"/*.swift
+          test "$(ls "$SRC/TylerRestockClean147"/*.swift | wc -l | tr -d ' ')" = "15"
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip && unzip -o "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-dist"; then
+            BIN=$(find "$RUNNER_TEMP/xcodegen-dist" -name xcodegen -type f -print -quit)
+            echo "xcodegen bin: $BIN"
+            chmod +x "$BIN"
+            echo "$(dirname "$BIN")" >> "$GITHUB_PATH"
+            "$BIN" --version
+          else
+            brew install xcodegen
+          fi
+      - name: Generate project and build unsigned IPA
+        run: |
+          set -euo pipefail
+          DERIVED="$RUNNER_TEMP/tyler-clean147-derived-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          rm -rf "$DERIVED"
+          cd "$SRC"
+          xcodegen generate
+          xcodebuild -list -project TylerRestock.xcodeproj
+          xcodebuild -project TylerRestock.xcodeproj -scheme TylerRestock \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=incremental SWIFT_WHOLE_MODULE_OPTIMIZATION=NO GCC_OPTIMIZATION_LEVEL=s DEBUG_INFORMATION_FORMAT=dwarf COMPILER_INDEX_STORE_ENABLE=NO ENABLE_PREVIEWS=NO build
+          APP=$(find "$DERIVED/Build/Products" -name '*.app' -print -quit)
+          echo "App: $APP"
+          test -n "$APP"
+          test -f "$APP/Assets.car" || { echo "Assets.car missing: AppIcon/Logo not compiled"; exit 1; }
+          SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
+          BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
+          echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
+          test "$SHORT_VERSION" = "14.11" || { echo "CFBundleShortVersionString must be 14.11, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "150" || { echo "CFBundleVersion must be 150, got $BUILD_VERSION"; exit 1; }
+          STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP" "$STAGE/Payload/"
+          (cd "$STAGE" && zip -r "$GITHUB_WORKSPACE/TylerRestock-unsigned.ipa" Payload)
+          ls -lh "$GITHUB_WORKSPACE/TylerRestock-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TylerRestock-unsigned-ipa
+          path: TylerRestock-unsigned.ipa
+          if-no-files-found: error
