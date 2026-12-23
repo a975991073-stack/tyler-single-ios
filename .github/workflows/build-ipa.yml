@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.32"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.33"' "$SRC/project.yml"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           # v14.15 audit+smooth+query: tab far-jump, plane
           # drag isolation, streaming first screen, crop rotate.
@@ -138,6 +138,10 @@ jobs:
           grep -q 'v14.32TranslateRetry' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
           grep -q 'v14.32TranslateRetry' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.32 供货商实体修复' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.33TranslateTokenRegex' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'v14.33ScanScrollTop' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.33 数字品名翻译修复' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -qF '\\u{' "$SRC/TylerRestockClean147/PosPalAPI2.swift" "$SRC/TylerRestockClean147/PosPalAPI.swift"; then echo "v14.33: doubled-backslash unicode escape breaks ICU regex (digit names untranslated)"; exit 1; fi
           grep -q 'v14.4TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
           if grep -qE 'raceTranslate|offlineChinese|offlineDict|clients5|sequentialTranslate|nameCnInflight|nameCnFailAt|cachedNameChinese|storeTranslateCacheV4|v14.27TranslateFix|v14.28TranslateState|v14.29TranslateRestore|v14.6TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift" "$SRC/TylerRestockClean147/PosPalAPI.swift" "$SRC/TylerRestockClean147/ContentView.swift"; then echo "v14.30: later translation patches must stay removed"; exit 1; fi
           python3 -c "import pathlib,sys; t=pathlib.Path('$SRC/TylerRestockClean147/PosPalAPI2.swift').read_text(); i=t.index('func translateChunkToChinese'); seg=t[i:i+5200]; sys.exit(0 if seg.index('client=gtx') < seg.index('api.mymemory') and 'dict-chrome-ex' not in seg and 'timeoutIntervalForRequest = 8' in seg else 1)"
@@ -328,7 +332,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "171"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "172"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -641,8 +645,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.32" || { echo "CFBundleShortVersionString must be 14.32, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "171" || { echo "CFBundleVersion must be 171, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.33" || { echo "CFBundleShortVersionString must be 14.33, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "172" || { echo "CFBundleVersion must be 172, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
