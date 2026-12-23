@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.29"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.30"' "$SRC/project.yml"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           # v14.15 audit+smooth+query: tab far-jump, plane
           # drag isolation, streaming first screen, crop rotate.
@@ -122,16 +122,14 @@ jobs:
           grep -q 'v14.27TabKeepAlive' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.27ScanSwipeDown' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.27 翻译真修' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.28TranslateState' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.28PermUnify17' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.28FreezeFull' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.28ScanCancelUnified' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.28 全量排查修复' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.29TranslateRestore' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
-          grep -q 'sequentialTranslate' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
-          grep -q 'v14.29 翻译恢复' "$SRC/TylerRestockClean147/TabsView.swift"
-          if grep -qE 'raceTranslate|offlineChinese|offlineDict|clients5' "$SRC/TylerRestockClean147/PosPalAPI2.swift"; then echo "v14.29: race/offline/clients5 must stay removed"; exit 1; fi
-          python3 -c "import pathlib,sys; t=pathlib.Path('$SRC/TylerRestockClean147/PosPalAPI2.swift').read_text(); i=t.index('sequentialTranslate'); seg=t[i:i+1200]; sys.exit(0 if seg.index('client=gtx') < seg.index('client=dict-chrome-ex') < seg.index('api.mymemory') else 1)"
+          grep -q 'v14.30 翻译整段回退' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.4TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          if grep -qE 'raceTranslate|offlineChinese|offlineDict|clients5|sequentialTranslate|nameCnInflight|nameCnFailAt|cachedNameChinese|storeTranslateCacheV4|v14.27TranslateFix|v14.28TranslateState|v14.29TranslateRestore|v14.6TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift" "$SRC/TylerRestockClean147/PosPalAPI.swift" "$SRC/TylerRestockClean147/ContentView.swift"; then echo "v14.30: later translation patches must stay removed"; exit 1; fi
+          python3 -c "import pathlib,sys; t=pathlib.Path('$SRC/TylerRestockClean147/PosPalAPI2.swift').read_text(); i=t.index('func translateChunkToChinese'); seg=t[i:i+2600]; sys.exit(0 if seg.index('client=gtx') < seg.index('api.mymemory') and 'dict-chrome-ex' not in seg and 'timeoutIntervalForRequest = 8' in seg else 1)"
           ! grep -q '"type": "arsenal-empperms"' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           python3 -c "import pathlib,sys; t=pathlib.Path('$SRC/TylerRestockClean147/TabsView.swift').read_text(); sys.exit(0 if '@MainActor\n    static func setEnabled' in t and '@MainActor\n    static func applyAfterLogin' in t else 1)"
           grep -q '^struct LocalRestockHistoryRecord' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
@@ -158,7 +156,6 @@ jobs:
           grep -q 'v14.13BigType' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'v14.11LoginSpeed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.10ScanBoost' "$SRC/TylerRestockClean147/ScannerView.swift"
-          grep -q 'v14.8NameCnRetry' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.7CreateCompact' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'v14.2OpLogNewestFirst' "$SRC/TylerRestockClean147/ArsenalView.swift"
           grep -q 'v14.2ExtPlusVisualBig' "$SRC/TylerRestockClean147/ContentView.swift"
@@ -184,11 +181,9 @@ jobs:
           if grep -RInE 'createChineseName|中文品名|英文品名|case chinese|case english' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Old two-box name fields must stay deleted (v14.6)"; exit 1
           fi
-          # v14.6TranslateCacheV4: zh->en cache persisted +
-          # size-token validated, EN->ZH nameCnCacheV4 kept.
-          grep -q 'v14.6TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'v14.6TranslateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
-          grep -q 'translateCacheV4' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          # v14.30: translation rolled back whole to v14.4;
+          # zh->en cache is memory-only again, EN->ZH
+          # nameCnCacheV4 kept.
           grep -q 'nameCnCacheV4' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.0TranslateSizeGuard' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
           # v14.6AuditMerge: duplicate keyboard toolbar gone,
@@ -322,7 +317,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "168"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "169"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -635,8 +630,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.29" || { echo "CFBundleShortVersionString must be 14.29, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "168" || { echo "CFBundleVersion must be 168, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.30" || { echo "CFBundleShortVersionString must be 14.30, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "169" || { echo "CFBundleVersion must be 169, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
