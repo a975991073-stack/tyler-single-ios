@@ -671,7 +671,7 @@ jobs:
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
           test "$SHORT_VERSION" = "14.42.8" || { echo "CFBundleShortVersionString must be 14.42.8, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "190" || { echo "CFBundleVersion must be 190, got $BUILD_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "191" || { echo "CFBundleVersion must be 191, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
