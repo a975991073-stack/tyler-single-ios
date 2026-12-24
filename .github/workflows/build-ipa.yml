@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.44"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.2"' "$SRC/project.yml"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           # v14.15 audit+smooth+query: tab far-jump, plane
           # drag isolation, streaming first screen, crop rotate.
@@ -119,11 +119,11 @@ jobs:
           grep -q 'v14.25 分类列表编译修复' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.26MainActorFix' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.26 主线程隔离编译修复' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.43NoKeepAlive' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.1' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.27ScanSwipeDown' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.27 翻译真修' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.28PermUnify17' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'v14.43FreezeFix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.1' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.28ScanCancelUnified' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.28 全量排查修复' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.30 翻译整段回退' "$SRC/TylerRestockClean147/TabsView.swift"
@@ -153,11 +153,11 @@ jobs:
           grep -q 'v14.36GestureScroll' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           grep -q 'v14.36GestureScroll' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.36GestureScroll' "$SRC/TylerRestockClean147/ContentView.swift"
-          grep -q 'v14.43GestureFlags' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.36GestureScroll' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.36 手势滚动同类修复' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.37LongFiredFlag' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'v14.37LongFiredFlag' "$SRC/TylerRestockClean147/PrintCardsView.swift"
-          grep -q 'v14.43SheetQueue' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.37LongFiredFlag' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.37 长按防误触修复' "$SRC/TylerRestockClean147/TabsView.swift"
           if grep -q 'timeIntervalSince(longPressedAt)' "$SRC/TylerRestockClean147/Theme.swift" "$SRC/TylerRestockClean147/PrintCardsView.swift"; then echo "v14.37: timestamp tap guard must stay replaced by longFired flag"; exit 1; fi
           if grep -q 'DragGesture(minimumDistance: 0)' "$SRC/TylerRestockClean147/Theme.swift" "$SRC/TylerRestockClean147/PrintCardsView.swift"; then echo "v14.36: zero-distance drag button steals scroll"; exit 1; fi
@@ -352,7 +352,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "183"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "185"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -410,7 +410,7 @@ jobs:
           grep -q 'v11.6PropellerTop' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v11.6UnknownHeight' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v11.6RestockButtonsAndroid' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.44NoNonsense' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v11.6SheetHandoff' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v11.6ExportPreviewCache' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           grep -q 'v11.6DeadCodeRemoved' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v11.6DeadCodeRemoved' "$SRC/TylerRestockClean147/ScannerView.swift"
@@ -438,11 +438,11 @@ jobs:
           # No manual zoom control, no auto torch.
           grep -q 'v11.7TabGhostFix' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v11.7TabGhostFix' "$SRC/TylerRestockClean147/Theme.swift"
-          grep -q 'v14.43FreezeFix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.1' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'visitedTabs' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'pageBackground' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'v11.7HiddenPageTimers' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.44NoNonsense' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'SkeletonRow' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'tab == .config' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v11.7NoFullRedrawPoll' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'func setRestockSyncNote' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -665,8 +665,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.44" || { echo "CFBundleShortVersionString must be 14.44, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "183" || { echo "CFBundleVersion must be 183, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.2" || { echo "CFBundleShortVersionString must be 14.42.2, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "185" || { echo "CFBundleVersion must be 185, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
