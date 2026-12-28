@@ -221,6 +221,53 @@ jobs:
           grep -q 'v14.42.16NoImageUnified' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'func rowHasImage' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q '无图判定统一' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.16 same-version addition (chen追加):
+          # 无图点图立即弹拍照/相册 (in-tree custom
+          # overlay, no .sheet presentation, no fixed
+          # dismiss-wait timer on any no-photo path),
+          # backend-image check async behind the popup
+          # pinned to the tapped row, confirmed
+          # backend image holds the photo for a custom
+          # confirm before upload (取消传图/仍要换图,
+          # never system .alert, never stack/replace
+          # silently, never land on the wrong product).
+          # 查询/日常补货/补货行/补货弹窗/打印卡/打印
+          # 数量窗/选机型/导出预览/历史/盘点行+未扫到+
+          # 多候选+历史+同步门+补货窗同逻辑.
+          grep -q 'v14.42.16NoPhotoFast' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.16NoPhotoFast' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.16NoPhotoFast' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.16NoPhotoFast' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.16NoPhotoFast' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'func openHeroPhoto' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'func backendImageUrl' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'heroPhotoOverlay' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'backendHasImageConfirmOverlay' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '后台其实有图' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '后台其实有图' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q '取消传图' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '仍要换图' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '无图点图立即弹拍照/相册' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'sheet(isPresented: \$showHeroPhoto)' "$SRC/TylerRestockClean147/ContentView.swift"; then echo "hero must stay in-tree overlay, not root .sheet (NoPhotoFast)"; exit 1; fi
+          if grep -q 'sheet(isPresented: \$showHero)' "$SRC/TylerRestockClean147/PrintCardsView.swift"; then echo "restock popup hero must stay in-tree overlay, not sheet-in-sheet (NoPhotoFast)"; exit 1; fi
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/ContentView.swift').read_text(); seg=t[t.index('func openHeroPhoto'):t.index('func cancelHeroPhoto')]; assert seg.index('showHeroPhoto = true') < seg.index('backendImageUrl'), 'popup shown before backend check starts'; assert 'asyncAfter' not in seg, 'hero open must not wait on a dismiss timer'; pick=t[t.index('func heroPick'):t.index('var largeImageCaption')]; assert 'asyncAfter' not in pick and 'showCamera = true' in pick and 'showPhotoPicker = true' in pick, 'camera/album open in the same tap as hero pick'; proc=t[t.index('func processPhoto'):t.index('func openCreate')]; assert 'noPhotoPinnedProductId' in proc and 'showBackendHasImageConfirm = true' in proc and proc.index('checkTask.value') < proc.index('uploadRestockImage'), 'upload reads pinned async check first, backend image holds for confirm'; conf=t[t.index('var backendHasImageConfirmOverlay'):t.index('var heroPhotoCard')]; assert 'TylerConfirmSheet' in conf and '.alert' not in conf and conf.index('取消传图') < conf.index('仍要换图') or 'cancelTitle' in conf, 'backend-image confirm is custom overlay, cancel left replace right'; assert 'replaceExisting: true' in conf, 'only confirmed replace uploads as replace'"
+          python3 -c "import pathlib; s=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); assert 'onPhotoTap(item, false)' in s and 'onPhotoTap(target, false)' in s, 'stocktake no-photo taps reach root hero'; rec=s[s.index('private func recheckBackendImages'):s.index('private func recheckSessionNoImageRowsOnce')]; assert rec.count('store.mutateActive') == 1 and 'found.append' in rec, 'backend recheck backfills in one batch publish, not per row'; p=pathlib.Path('$SRC/TylerRestockClean147/PrintCardsView.swift').read_text(); box=p[p.index('private var restockPhotoBox'):]; assert box.index('showHero = true') < box.index('backendImageUrl'), 'restock popup shows hero before backend check'; assert 'showBackendHasImageConfirm = true' in p and 'uploadRestockImage' in p, 'restock popup holds photo for backend-image confirm, pinned upload'; tabs=pathlib.Path('$SRC/TylerRestockClean147/TabsView.swift').read_text(); assert tabs.count('openHeroPhoto(') >= 7, 'daily/export/row/history/printqty/printcard all route through immediate hero'; assert 'showHeroPhoto = true' not in tabs, 'no direct hero sheet state left in TabsView'"
+          # v14.42.16 same-version audit (chen强调: 苹果
+          # 修的和最后要求一致, 安卓盘点 bug 不带过来):
+          # 对上进历史/历史删除/选区按钮/无图不卡/扫码
+          # 不动/无左滑/有图判定/旧库存定格/独立成单/
+          # 历史冻结+未扫到折叠/同步清行+继续盘这单/
+          # 改库存分类回查/连扫无图不弹窗同步弹/PDF
+          # 只已扫只品名导出在历史 -- each asserted
+          # here or in the blocks above.
+          grep -q 'v14.42.16StocktakeContinueAfterSync' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '继续盘这单' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '留在本区继续盘这单' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'finishActive' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo "sync must clear rows and keep the zone session to continue, never finish/delete it"; exit 1; fi
+          if grep -q 'swipeActions' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo "no swipe delete in stocktake, batch only"; exit 1; fi
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); run=t[t.index('private func runSync'):t.index('private func finishIfAllSynced')]; assert run.index('recordHistory') < run.index('clearSyncedRowsAfterSync'), 'runSync records own sheet before clearing rows'; assert '继续盘' in run, 'all-synced sync keeps zone to continue'; fin=t[t.index('private func finishIfAllSynced'):t.index('private func exportPdf')]; assert fin.index('recordHistory') < fin.index('clearSyncedRowsAfterSync') and '继续盘' in fin, 'retry all-synced also clears and continues same zone'; zone=t[t.index('private var zonePickerSheet'):t.index('private var newCategorySheet')]; assert zone.index('新建分类') < zone.index('更新分类') < zone.index('取消') < zone.index('确定'), 'zone picker button order new/update/cancel/confirm'; assert 'Theme.navy)' in zone and 'Theme.goldGradient' in zone and 'Theme.secondary' in zone, 'zone picker navy/gold/grey button colors'; row=t[t.index('private func itemRow'):t.index('private func chip')]; assert 'DragGesture' not in row and 'swipeActions' not in row and 'swipeOffset' not in row, 'stocktake row has no swipe delete gesture'; look=t[t.index('private func handleLookup'):t.index('private func addItem')]; assert 'showSyncNoImageGate' not in look and 'addItem(item)' in look, 'continuous scan no-image joins directly, gate only at sync'; assert 'func beginSyncWithImageGate' in t and 'showSyncNoImageGate = true' in t, 'sync time pops mandatory-image gate'"
+
+
           grep -q 'v14.42.16StocktakePdfMerge' "$SRC/TylerRestockClean147/RestockPDF.swift"
           grep -q '库存→实盘' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q '只留批量删除按钮' "$SRC/TylerRestockClean147/TabsView.swift"
@@ -240,7 +287,7 @@ jobs:
           grep -q '导出 PDF 只含已扫实盘，未扫到不进 PDF' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.16StocktakeClearSyncRow' "$SRC/TylerRestockClean147/StocktakeView.swift"
           if grep -q 'exportCard\|导出本次盘货 PDF\|func exportPdf(supplier' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo "stocktake page direct export must stay gone (export lives in history)"; exit 1; fi
-          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); assert t.count('stocktakeExportRows(') >= 6, 'export funnel must serve PDF+counts+preview+empty-check'; seg=t[t.index('func makeStocktakePdf'):t.index('// MARK: - Tab UI')]; assert 'stocktakeExportRows(items' in seg, 'makeStocktakePdf must go through scanned-only funnel'; hist=t[t.index('private func historyDetailSheet'):t.index('// MARK: Actions')]; assert '按供货商' in hist and '全部导出' in hist, 'history detail must offer 按供货商/全部导出'; sync=t[t.index('private func syncCard'):t.index('private var exportOptions')]; assert sync.index('Text(\"清空\")') < sync.index('\"一键同步\"'), 'sync row must be 清空|一键同步'; zone=t[t.index('private var zonePickerSheet'):t.index('private var newCategorySheet')]; assert 'Button(\"清空\")' not in zone and '(geo.size.width - spacing) / 2' in zone, 'zone picker: no 清空, 新建分类 back to half width'"
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); assert t.count('stocktakeExportRows(') >= 6, 'export funnel must serve PDF+counts+preview+empty-check'; seg=t[t.index('func makeStocktakePdf'):t.index('// MARK: - Tab UI')]; assert 'stocktakeExportRows(items' in seg, 'makeStocktakePdf must go through scanned-only funnel'; hist=t[t.index('private func historyDetailSheet'):t.index('// MARK: Actions')]; assert '按供货商' in hist and '全部导出' in hist, 'history detail must offer 按供货商/全部导出'; sync=t[t.index('private func syncCard'):t.index('private var exportOptions')]; assert sync.index('Text(\"清空\")') < sync.index('\"一键同步\"'), 'sync row must be 清空|一键同步'; zone=t[t.index('private var zonePickerSheet'):t.index('private var newCategorySheet')]; assert 'Button(\"清空\")' not in zone and '(geo.size.width' in zone and 'spacing * 3) / 4' in zone, 'zone picker: no 清空, bottom four buttons equal width'"
           python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); seg=t[t.index('private func itemRow'):t.index('private func chip')]; assert 'swipeOffset' not in seg and 'DragGesture' not in seg and 'trash' not in seg and 'rowHasImage(item)' in seg, 'no swipe delete in row, batch only; no-image rows show 点我传图'"
           # v14.42.16 same-version additions (chen真机):
           # history detail shows scanned 实盘 first with
@@ -312,6 +359,23 @@ jobs:
           grep -q 'v14.42.16StocktakePdfNameOnly' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q '盘点PDF商品说明只留品名' "$SRC/TylerRestockClean147/TabsView.swift"
           python3 -c "import pathlib; p=pathlib.Path('$SRC/TylerRestockClean147/RestockPDF.swift').read_text(); seg=p[p.index('let noteText'):p.index('let noteText')+420]; assert 'stocktakeMode ? \"\"' in seg and '备注：' in seg, 'stocktake PDF name cell name-only, restock note line kept'; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); assert t.count('row.note = \"\"') >= 2, 'both stocktake PDF/preview mappings clear note'; assert '实盘对上' not in t and '实盘对上' not in p and '异分类改入本区' not in t and '异分类改入本区' not in p, 'stocktake PDF status chatter must stay gone'"
+          # v14.42.16 same-version addition (chen真机安卓同类 +
+          # 追加): 实盘等于账面但从未同步的行也待同步真写进
+          # 历史 (盘过就是记录), 已同步不重复; 盘点历史每单
+          # 删除按钮 + 自制确认 sheet, 只删本机历史单.
+          grep -q 'v14.42.16StocktakeEqualCountSync' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.16StocktakeHistoryDelete' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'func deleteHistory' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'historyDeleteTarget' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '删掉这张盘点历史单' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '没有待同步的' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); need=t[t.index('func stocktakeRowNeedsSync'):t.index('// MARK: - Store')]; assert 'if !item.synced' in need and 'bookStock' not in need, 'pending decided by sync state only, never counted vs book stock'; write=t[t.index('func stocktakeWrite'):t.index('func addStocktakeRestock')]; assert 'if stockDone && catDone' not in write and '/Product/SaveProduct' in write and '库存回查' in write and '分类回查' in write, 'equal-count row still truly writes backend stock=counted category=zone and re-queries both'; begin=t[t.index('private func beginSyncWithImageGate'):t.index('private func retryItem')]; assert '没有待同步的' in begin and 'anyPending' in begin, 'all-synced sync tap only prompts, never rewrites or re-records'; run=t[t.index('private func runSync'):t.index('private func finishIfAllSynced')]; assert 'targets.isEmpty' in run and run.index('targets.isEmpty') < run.index('recordHistory'), 'empty pending set stops before any history claim'; retry=t[t.index('private func retryItem'):t.index('private func doRetryItem')]; assert '不重复进历史' in retry, 'already-synced row never retries into a duplicate sheet'"
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); dele=t[t.index('func deleteHistory'):t.index('// MARK: - Backend')]; assert 'history.removeAll' in dele and 'persist()' in dele and 'sessions' not in dele and 'SaveProduct' not in dele, 'history delete removes only the local sheet, persists, touches neither session nor backend'; card=t[t.index('private var historyCard'):t.index('// MARK: Sheets')]; assert 'historyDeleteTarget = entry' in card and '删除这张盘点历史单' in card and 'historyDetail = entry' in card, 'every history sheet has its own delete button beside open-detail'; sheet=t[t.index('.sheet(item: \$historyDeleteTarget)'):t.index('.fullScreenCover(isPresented: \$showLarge)')]; assert 'TylerConfirmSheet' in sheet and 'primaryTitle: \"删除\"' in sheet and '不影响当前盘点' in sheet and 'store.deleteHistory(id: entry.id)' in sheet and '.alert' not in sheet, 'history delete confirm is custom sheet, delete primary rightmost, local sheet only'"
+          # v14.42.16 same-version addition (chen追加): 选区
+          # 弹窗底部 新建分类/更新分类/取消/确定 四等宽不
+          # 裁字, 深蓝金体系, 确定金渐变最醒目最右.
+          grep -q 'v14.42.16StocktakeZonePickerButtons' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); zone=t[t.index('private var zonePickerSheet'):t.index('private var newCategorySheet')]; assert zone.index('Text(\"新建分类\")') < zone.index('Text(\"更新分类\")') < zone.index('Text(\"取消\")') < zone.index('Text(\"确定\")'), 'zone picker bottom order 新建分类/更新分类/取消/确定, confirm rightmost'; assert zone.count('frame(width: unit, height: 52)') == 4 and 'spacing * 3) / 4' in zone and zone.count('minimumScaleFactor(0.8)') >= 4, 'four equal widths, shrink-not-clip text'; assert 'loadCategories(' in zone and 'manual: true' in zone, '更新分类 truly reloads backend categories'; assert 'Theme.navy)' in zone and 'Theme.goldGradient' in zone and zone.index('Theme.goldGradient') > zone.index('Text(\"确定\")'), 'navy-gold system, confirm gold gradient most prominent rightmost'" 
           python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/PrintCardsView.swift').read_text(); seg=t[t.index('struct RestockRowView'):t.index('// MARK: - v9.8')]; assert seg.count('.onTapGesture') == 2 and 'DragGesture' not in seg and 'onLongPressGesture' not in seg and 'simultaneousGesture' not in seg, 'restock row copy must be plain tap only, no drag/long-press stealing scroll'"
           test "$(grep -R 'keyboardDoneToolbar' --include='*.swift' "$SRC/TylerRestockClean147" | wc -l | tr -d ' ')" = "2" || { echo "keyboard 完成 toolbar must exist once (root) + definition"; exit 1; }
           if grep -Rq '确定并同步' --include='*.swift' "$SRC/TylerRestockClean147"; then echo "确定并同步 must be gone (plain 确定 rightmost)"; exit 1; fi
@@ -658,7 +722,7 @@ jobs:
           grep -q 'v11.8RestockGroupsDefaultExpanded' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'restockFoldOverride\[sup\] ?? false' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v11.8RestockDailyCardRestored' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'showHeroPhoto = true' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'openHeroPhoto(' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'showLargeImage = true' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v11.8PrintQueueMergeSame' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'enqueuePrintQueueItem' "$SRC/TylerRestockClean147/PosPalAPI.swift"
