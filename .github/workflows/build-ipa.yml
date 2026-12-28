@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.42.16"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.18"' "$SRC/project.yml"
           grep -q 'v14.42.7ConnFast' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.42.7 连接层提速' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
@@ -617,7 +617,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "199"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "201"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -898,6 +898,35 @@ jobs:
           if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Signing private key material inside zip"; exit 1
           fi
+          # v14.42.17CutoutWhiteBg (chen: 传图裁剪后
+          # 自动抠图白底预览确认再上传; iOS 16.2 so
+          # the local flood-fill algorithm only, never
+          # the iOS 17 Vision foreground mask).
+          grep -q 'v14.42.17CutoutWhiteBg' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.17CutoutWhiteBg' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.17CutoutWhiteBg' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.42.17CutoutWhiteBg' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.17 拍照抠图白底' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.18CutoutSquareThumb (chen真机: 抠图
+          # 小图看着拉变形; 方形白底合成 + 小图等比
+          # 完整显示, 旧照片不裁不拉).
+          grep -q 'v14.42.18CutoutSquareThumb' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.18CutoutSquareThumb' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.18CutoutSquareThumb' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.42.18CutoutSquareThumb' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.18 修抠图后小图' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'let side: Int = max(outWidth, outHeight)' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -RIn 'scaledToFill' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "scaledToFill thumb crop must stay gone (v14.42.18)"; exit 1
+          fi
+          grep -q 'enum CutoutWhiteBg' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'struct CutoutPreviewSheet' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q '抠图白底预览' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q '抠图没成，用原图？' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -RInE 'VNGenerateForegroundInstanceMaskRequest' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "iOS 17 Vision foreground mask must not be used (chen iOS 16.2)"; exit 1
+          fi
+          python3 -c "import pathlib; s=pathlib.Path('$SRC/TylerRestockClean147/ScannerView.swift').read_text(); sheet=s[s.index('struct CutoutPreviewSheet'):s.index('struct CutoutPreviewOverlay')]; assert sheet.index('title: \"取消\"') < sheet.index('title: \"用原图\"') < sheet.index('title: \"用抠图上传\"'), 'cutout preview buttons 取消/用原图/用抠图上传, cutout rightmost'; assert '抠图中' in sheet and 'Theme.goldGradient' in sheet and '.alert' not in sheet, 'busy state shown, gold confirm, custom card only'; c=pathlib.Path('$SRC/TylerRestockClean147/ContentView.swift').read_text(); proc=c[c.index('func processPhoto('):c.index('func openCreate')]; assert 'showCutoutPreview = true' in proc and 'CutoutWhiteBg.make(image)' in proc and 'func processPhotoUpload' in proc and proc.index('func processPhoto(') < proc.index('func processPhotoUpload'), 'crop result previews cutout before the unchanged upload body'; assert 'confirmCutoutPreview(useCutout: true)' in c and 'cutoutPreviewOverlay' in c, 'root overlay wired to confirm'; sh=pathlib.Path('$SRC/TylerRestockClean147/SheetsView.swift').read_text(); assert '.overlay { cutoutPreviewOverlay }' in sh, 'create cover carries its own cutout preview overlay'; p=pathlib.Path('$SRC/TylerRestockClean147/PrintCardsView.swift').read_text(); assert 'startCutoutPreview(cropped)' in p and 'promoteCutoutPreview()' in p and 'func uploadCroppedPhoto' in p, 'restock popup crop previews cutout, promoted on crop dismiss'; up=p[p.index('func uploadCroppedPhoto'):p.index('private func promoteCrop')]; assert 'uploadRestockImage' in up and 'showBackendHasImageConfirm = true' in up, 'restock popup upload body unchanged behind preview'"
           echo "Swift files to compile:"
           ls -1 "$SRC/TylerRestockClean147"/*.swift
           test "$(ls "$SRC/TylerRestockClean147"/*.swift | wc -l | tr -d ' ')" = "16"
@@ -934,8 +963,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.16" || { echo "CFBundleShortVersionString must be 14.42.16, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "199" || { echo "CFBundleVersion must be 199, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.18" || { echo "CFBundleShortVersionString must be 14.42.18, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "201" || { echo "CFBundleVersion must be 201, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
