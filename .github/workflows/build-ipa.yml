@@ -73,7 +73,7 @@ jobs:
           grep -q 'cloudProcessed' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'LocalAuthentication' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          grep -q 'MARKETING_VERSION: "14.42.20"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.23"' "$SRC/project.yml"
           grep -q 'v14.42.7ConnFast' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.42.7 连接层提速' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.14SalesFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
@@ -290,7 +290,7 @@ jobs:
           grep -q 'v14.42.16StocktakeAndroidSyncParity' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.16StocktakeScanImmediate' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.16StocktakeImageTap' "$SRC/TylerRestockClean147/StocktakeView.swift"
-          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); body=t[t.index('var body: some View'):t.index('.scrollDismissesKeyboard')]; assert body.index('zoneCard(session)') < body.index('scanCard(session)') < body.index('syncCard(session)') < body.index('itemsCard(session)') < body.index('unscannedCard(session)'), 'Android order zone/scan/sync/items/unscanned in one navy card'; assert 'Theme.navy)' in body and '保存中途' not in t.split('var body')[1].split('private var deleteSelectedMessage')[0].replace('没有保存中途/放弃',''), 'single navy card, no 保存中途/放弃本次 cards'; look=t[t.index('private func handleLookup'):t.index('private func addItem')]; assert 'existing.counted + 1' in look and 'duplicateItem' not in t and 'unknownCode' not in t, 'repeat scan +1 staying in scanner, unknown stays, no duplicate prompt'; hit=t[t.index('private func handleScanHit'):t.index('private func addItem')]; assert 'stocktakeLookup' in hit and 'processScanQueue' not in t and 'pendingCodes = []' not in t, 'scan lookup parallel immediate, finishing scanner never drops in-flight codes'; thumb=t[t.index('private func stocktakeThumb'):t.index('private func stocktakeStateText')]; assert 'onTapGesture' in thumb and '无图' in thumb and '点传图' in thumb, 'thumb whole-area tap, no-image tile'; row=t[t.index('private func itemRow'):t.index('private func chip')]; assert 'stocktakeThumb(' in row and 'showLarge = true' in row and 'onPhotoTap(item, false)' in row and 'thumbRetry' not in row, 'row image tap: has-image large, no-image upload immediately, never retry-only'"
+          python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); body=t[t.index('var body: some View'):t.index('.scrollDismissesKeyboard')]; assert body.index('zoneCard(session)') < body.index('scanCard(session)') < body.index('syncCard(session)') < body.index('itemsCard(session)') < body.index('unscannedCard(session)'), 'Android order zone/scan/sync/items/unscanned in one navy card'; assert 'Theme.navy)' in body and '保存中途' not in t.split('var body')[1].split('private var deleteSelectedMessage')[0].replace('没有保存中途/放弃',''), 'single navy card, no 保存中途/放弃本次 cards'; look=t[t.index('private func handleLookup'):t.index('private func addItem')]; assert 'existing.counted + 1' in look and 'duplicateItem' not in t and 'unknownCode' not in t, 'repeat scan +1 staying in scanner, unknown stays, no duplicate prompt'; hit=t[t.index('private func handleScanHit'):t.index('private func addItem')]; assert 'stocktakeLookup' in hit and 'processScanQueue' not in t and 'pendingCodes = []' not in t, 'scan lookup parallel immediate, finishing scanner never drops in-flight codes'; thumb=t[t.index('private func stocktakeThumb'):t.index('private func stocktakeStateText')]; assert 'onTapGesture' in thumb and '无图' in thumb and '点传图' in thumb, 'thumb whole-area tap, no-image tile'; row=t[t.index('private func itemRow'):t.index('private func chip')]; assert 'stocktakeThumb(' in row and 'largeTarget = StocktakeLargeTarget(' in row and 'onPhotoTap(item, false)' in row and 'thumbRetry' not in row and 'showLarge = true' not in row, 'row image tap: has-image large, no-image upload immediately, never retry-only'"
           if grep -q 'exportCard\|导出本次盘货 PDF\|func exportPdf(supplier' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo "stocktake page direct export must stay gone (export lives in history)"; exit 1; fi
           python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); assert t.count('stocktakeExportRows(') >= 6, 'export funnel must serve PDF+counts+preview+empty-check'; seg=t[t.index('func makeStocktakePdf'):t.index('// MARK: - Tab UI')]; assert 'stocktakeExportRows(items' in seg, 'makeStocktakePdf must go through scanned-only funnel'; hist=t[t.index('private func historyDetailSheet'):t.index('// MARK: Actions')]; assert '按供货商' in hist and '全部导出' in hist, 'history detail must offer 按供货商/全部导出'; sync=t[t.index('private func clearSyncRow'):t.index('private var exportOptions')]; assert sync.index('\"清空\"') < sync.index('\"一键同步\"'), 'sync row must be 清空|一键同步'; zone=t[t.index('private var zonePickerSheet'):t.index('private var newCategorySheet')]; assert 'Button(\"清空\")' not in zone and '(geo.size.width' in zone and 'spacing * 3) / 4' in zone, 'zone picker: no 清空, bottom four buttons equal width'"
           python3 -c "import pathlib; t=pathlib.Path('$SRC/TylerRestockClean147/StocktakeView.swift').read_text(); seg=t[t.index('private func itemRow'):t.index('private func chip')]; assert 'swipeOffset' not in seg and 'DragGesture' not in seg and 'trash' not in seg and 'rowHasImage(item)' in seg, 'no swipe delete in row, batch only; no-image rows show 点我传图'"
@@ -617,7 +617,7 @@ jobs:
           if grep -q '清空清单（长按全清）\|刷新电脑总单\|补货清单（电脑总单）' "$SRC/TylerRestockClean147/TabsView.swift"; then
             echo "Old restock page layout/copy must stay deleted (Android v3.51 parity)"; exit 1
           fi
-          grep -q 'CURRENT_PROJECT_VERSION: "203"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "205"' "$SRC/project.yml"
           # v12.5 历史列禁入模糊匹配: parseTable contains 回退跳过历史表头
           grep -q 'v12.5NoHistoryPriceColumn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q '!header.contains("历史")' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -943,6 +943,31 @@ jobs:
           grep -q 'v14.42.20LargeImageFix' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.20QueryFast' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.42.20 修抠图全失败' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.21CloudCutout+AuditFix
+          grep -q 'v14.42.21CloudCutout' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'CutoutCloud.make' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'CutoutCloud.make' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.21UnscannedCategory' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.21ZeroUnscanned' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.21RecentSalesPaging' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.21RestockQty' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.21RefPerm' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.21 苹果云端抠图' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.23 audit + approved features
+          grep -q 'v14.42.23 全面审计修复' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'UnknownPendingSheet' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'EmployeeStocktakeSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'QueryRecordsSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'PrintQueueUnifiedSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'SelfCheckSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'VersionReminderSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '原库存 / 现库存' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.23FineRotate' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.23Dedup700' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'stocktakeStockLabel' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'fetchStocktakeInbox' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'st-decision' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'tyler-version.json' "$SRC/TylerRestockClean147/TabsView.swift"
           if grep -q '("pageSize", "10000")' "$SRC/TylerRestockClean147/PosPalAPI.swift"; then
             echo "query pageSize must stay 200 (v14.42.20)"; exit 1
           fi
@@ -982,8 +1007,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.20" || { echo "CFBundleShortVersionString must be 14.42.20, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "203" || { echo "CFBundleVersion must be 203, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.23" || { echo "CFBundleShortVersionString must be 14.42.23, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "205" || { echo "CFBundleVersion must be 205, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
