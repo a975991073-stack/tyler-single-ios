@@ -891,6 +891,10 @@ jobs:
           grep -q 'v13.5SessionInternal' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           if grep -q 'private let session: URLSession' "$SRC/TylerRestockClean147/PosPalAPI.swift"; then echo "session must stay internal for PosPalAPI2 extension (v13.7)"; exit 1; fi
           grep -q '⏳ 待审核' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v14.42.16QueryScanFast' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'first.0.count < 200' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'func loadFullProduct' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'waitFull: true' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
           if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY|MIGHAgEAMBMG' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Signing private key material inside zip"; exit 1
           fi
