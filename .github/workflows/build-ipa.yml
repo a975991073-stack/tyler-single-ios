@@ -44,17 +44,20 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.28"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "210"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.29"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "211"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
-          # v14.42.28 single-scan stocktake markers
+          # v14.42.28 single-scan + v14.42.29 low-stock restock markers
           grep -q 'v14.42.28SingleScan' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'confirmScanPending' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'scanPendingSheet' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'continuous: false' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.28 盘点单扫弹窗' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.29LowRestock' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'syncLowRestock' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.29 盘点低库存一键补货' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean147/SheetsView.swift"
           if grep -RInE '\.alert\(|confirmationDialog|UIAlertController' --include='*.swift' --exclude='TylerRestockApp.swift' "$SRC/TylerRestockClean147"; then
             echo "System alert must stay deleted (handsome sheets only)"; exit 1
@@ -98,8 +101,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.28" || { echo "CFBundleShortVersionString must be 14.42.28, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "210" || { echo "CFBundleVersion must be 210, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.29" || { echo "CFBundleShortVersionString must be 14.42.29, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "211" || { echo "CFBundleVersion must be 211, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
