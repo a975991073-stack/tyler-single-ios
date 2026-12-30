@@ -280,6 +280,13 @@ jobs:
           grep -q 'desktopConn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'withRelayRetry' "$SRC/TylerRestockClean147/PrintService.swift"
           grep -q '全面对等安卓老板' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.45 bounce: C30 indent / C24 no clear-all / B4 no ask-delete
+          grep -q 'isChildCategory' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'parentUid' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.45Parity C30' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.45Parity C24' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          ! grep -q '清空全部供货商' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q '导出后不弹删行同安卓现行' "$SRC/TylerRestockClean147/TabsView.swift"
           # restock popup preview must stay in-tree overlay, never a cover again
           ! grep -q 'fullScreenCover(isPresented: $showCutoutPreview)' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           test "$(grep -c 'var querySkeletonCard' "$SRC/TylerRestockClean147/ContentView.swift")" = "1"
