@@ -292,6 +292,11 @@ jobs:
           grep -q '导出后不弹删行同安卓现行' "$SRC/TylerRestockClean147/TabsView.swift"
           # v14.42.45 compile fix: await str + split big views
           grep -q 'v14.42.45CompileFix' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.45CompileFix2' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'stocktakeStageSheets1b' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'recordsMainSection' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'productCardBottom' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'stageSheets2b' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'zonePickerList' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'syncConfirmList' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'restockLogText' "$SRC/TylerRestockClean147/TabsView.swift"
