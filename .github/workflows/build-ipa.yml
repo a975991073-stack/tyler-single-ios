@@ -44,8 +44,8 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.38"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "220"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.40"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "222"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
@@ -103,24 +103,41 @@ jobs:
           grep -q 'func decodedProductNameText' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'size: 24, weight: .heavy, design: .monospaced' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'v14.42.35 选机型售价放大+品名实体解码' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.42.35DiscoverForce' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q 'v14.42.35DiscoverForce' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'force: Bool = false' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q '6_000_000_000' "$SRC/TylerRestockClean147/PrintService.swift"
-          # v14.42.36 tunnel rendezvous true fix
-          grep -q 'v14.42.36TunnelFix' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q 'v14.42.36TunnelFix' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'decryptDiscoveredToken' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q '12_000_000_000' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q '电脑配对地址（局域网/穿透自动）' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.42.36 内网穿透自动找地址真修' "$SRC/TylerRestockClean147/TabsView.swift"
-          # v14.42.37 LAN reserve / latest only / diag split
-          grep -q 'v14.42.37LanReserve' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q 'v14.42.37LanReserve' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'v14.42.37 简化真修' "$SRC/TylerRestockClean147/TabsView.swift"
-          # v14.42.38 diag real cause
-          grep -q 'v14.42.38DiagCause' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q 'v14.42.38 失败诊断报真实错误' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.39 Worker relay (.37/.38 void): LAN first,
+          # relay last, no tunnel/address-book/signature rotation
+          grep -q 'v14.42.39Relay' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q 'v14.42.39Relay' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.39Relay' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'tyler-relay.a975991073.workers.dev' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q 'X-Tyler-Task-Id' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q 'X-Tyler-Task-Id' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'X-Tyler-Token' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q 'X-Tyler-Token' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '电脑不在线（中转没连上电脑）' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q '电脑不在线（中转没连上电脑）' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q '局域网连不上' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q '中转连不上' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q '电脑配对地址（局域网/中转自动）' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.39 Worker中转' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.40 unknown auto-resume + query skeleton + confirm pull-top
+          grep -q 'v14.42.40UnknownAutoResume' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'resumeScannerAfterUnknown' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'unknownResumeAt' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.40ConfirmPullTop' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'scrollTopTick' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'stocktakeTop' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.40QuerySkeleton' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.40QuerySkeleton' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'querySkeletonBarcode' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'querySkeletonCard' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'fillQuerySkeletonPartial' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.40 盘点未知自动续扫' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -RInE 'trycloudflare|discoverTunnel|rendezvous|decryptDiscoveredToken|isTunnel|learnLan' --include='*.swift' "$SRC/TylerRestockClean147"; then
+            echo "Tunnel/address-book code must stay deleted (relay only)"; exit 1
+          fi
+          if grep -q 'ntfy' "$SRC/TylerRestockClean147/PrintService.swift"; then
+            echo "ntfy address book must stay deleted from PrintService"; exit 1
+          fi
           grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean147/SheetsView.swift"
           if grep -RInE '\.alert\(|confirmationDialog|UIAlertController' --include='*.swift' --exclude='TylerRestockApp.swift' "$SRC/TylerRestockClean147"; then
             echo "System alert must stay deleted (handsome sheets only)"; exit 1
@@ -164,8 +181,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.38" || { echo "CFBundleShortVersionString must be 14.42.38, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "220" || { echo "CFBundleVersion must be 220, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.40" || { echo "CFBundleShortVersionString must be 14.42.40, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "222" || { echo "CFBundleVersion must be 222, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
