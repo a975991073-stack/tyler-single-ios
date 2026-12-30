@@ -79,6 +79,8 @@ jobs:
           grep -q 'v14.42.32SuffixContain' "$SRC/TylerRestockClean147/TabsView.swift"
           # v14.42.33 clear snapshot / rotate / unknown clear / export all / sync capsule / category parent
           grep -q 'v14.42.33ClearSnapshot\|archiveSnapshot' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.33StockPdfPrice' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'v14.42.33StockDiffWording' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'v14.42.33ButtonRotate' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.33UnknownClearAll' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'v14.42.33HistoryDeleteIcon' "$SRC/TylerRestockClean147/StocktakeView.swift"
