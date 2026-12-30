@@ -226,6 +226,7 @@ jobs:
           grep -q 'func negativeBlocked' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '2 GB' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '手机图片缓存上限2GB内存+磁盘合计' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'result?.1 as? HTTPURLResponse' "$SRC/TylerRestockClean147/Theme.swift"
           if grep -RInE 'trycloudflare|discoverTunnel|rendezvous|decryptDiscoveredToken|isTunnel|learnLan' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Tunnel/address-book code must stay deleted (relay only)"; exit 1
           fi
