@@ -44,8 +44,8 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.42"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "224"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.43"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "225"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
@@ -184,10 +184,48 @@ jobs:
           grep -q 'func retryRestockPhotoBackfill' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           grep -q 'restockPhotoNoImageV1' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           grep -q 'func prefetch' "$SRC/TylerRestockClean147/Theme.swift"
-          grep -q 'static let maxBytes = 50 \* 1024 \* 1024' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'static let maxBytes = 2 \* 1024 \* 1024 \* 1024' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'func trimToCap' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'shownImage' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '补货图片跨端' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.43 low-stock counted note + restock
+          # PDF stock line (.42 occupied by hist sync)
+          grep -q 'v14.42.43LowStockNote' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'v14.42.43LowStockNote' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.43LowStockNote' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.43LowStockNote' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'enum LowStockRestockNote' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '现有库存' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'lowStockAuto: Bool = false' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'lowStockAuto: true' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'op.note = appliedLowNote' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'func overlayLowStockNote' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.43PdfStockLine' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'func restockPdfStockLines' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'stockLineOf' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q '清单记录' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'func nameBlockHeight' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'v14.42.43 盘点低库存备注带实盘数+补货PDF现有库存行' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.43 same-version thumb cache: async 200px
+          # thumb to desktop cache w/ persisted retry queue,
+          # restock-only rate-limited prefetch + negative
+          # cache, phone cache 2GB memory+disk combined LRU
+          # (desktop 10GB is desktop-side), pending-upload
+          # originals outside cache never evicted
+          grep -q 'v14.42.43ThumbCache2GB' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.43ThumbCache2GB' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'v14.42.43ThumbCache2GB' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.43ThumbCache2GB' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'v14.42.43ThumbCache2GB' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'struct DesktopThumbUpload' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'desktopThumbQueueV1' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q '/api/photo/thumb' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'func enqueueDesktopThumb' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'func flushDesktopThumbQueue' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'imageNegativeCacheV1' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'func negativeBlocked' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q '2 GB' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q '手机图片缓存上限2GB内存+磁盘合计' "$SRC/TylerRestockClean147/TabsView.swift"
           if grep -RInE 'trycloudflare|discoverTunnel|rendezvous|decryptDiscoveredToken|isTunnel|learnLan' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Tunnel/address-book code must stay deleted (relay only)"; exit 1
           fi
@@ -237,8 +275,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.42" || { echo "CFBundleShortVersionString must be 14.42.42, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "224" || { echo "CFBundleVersion must be 224, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.43" || { echo "CFBundleShortVersionString must be 14.42.43, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "225" || { echo "CFBundleVersion must be 225, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
