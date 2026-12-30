@@ -1,4 +1,4 @@
-name: Build unsigned IPA
+name: Build unsigned IPA (ARM)
 on:
   workflow_dispatch:
   push:
@@ -10,11 +10,11 @@ on:
       # builds with the new flow.
       - 'tyler-restock-ios.zip'
 concurrency:
-  group: build-ipa
+  group: build-ipa-arm
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       # Nothing is built inside the checked-out workspace:
