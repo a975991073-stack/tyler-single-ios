@@ -44,8 +44,8 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.32"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "214"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.33"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "215"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
@@ -77,6 +77,15 @@ jobs:
           grep -q 'v14.42.32SuffixContain' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.42.32SuffixContain' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.32SuffixContain' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.33 clear snapshot / rotate / unknown clear / export all / sync capsule / category parent
+          grep -q 'v14.42.33ClearSnapshot\|archiveSnapshot' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.33ButtonRotate' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.33UnknownClearAll' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.42.33HistoryDeleteIcon' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.33ExportAllSuppliers' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.33SyncCapsuleCut' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.33CategoryParent' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'v14.42.33 盘点防误清' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'func containHits' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.42.32 修未知条码误弹新增' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'scanPendingLoading' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -124,8 +133,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.32" || { echo "CFBundleShortVersionString must be 14.42.32, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "214" || { echo "CFBundleVersion must be 214, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.33" || { echo "CFBundleShortVersionString must be 14.42.32, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "215" || { echo "CFBundleVersion must be 214, got $BUILD_VERSION"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
