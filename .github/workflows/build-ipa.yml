@@ -251,6 +251,14 @@ jobs:
           grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           grep -q 'v14.42.45PdfStockTight' "$SRC/TylerRestockClean147/RestockPDF.swift"
           grep -q 'v14.42.45 抠图上传提速' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.45CropTapFix' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.45CropTapFix' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'TylerPressedButtonStyle' "$SRC/TylerRestockClean147/ContentView.swift"
+          # restock popup preview must stay in-tree overlay, never a cover again
+          ! grep -q 'fullScreenCover(isPresented: $showCutoutPreview)' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           test "$(grep -c 'var querySkeletonCard' "$SRC/TylerRestockClean147/ContentView.swift")" = "1"
           if grep -B1 'func shareCrashLog' "$SRC/TylerRestockClean147/TabsView.swift" | grep -q '@ViewBuilder'; then echo 'shareCrashLog must not be @ViewBuilder'; exit 1; fi
           grep -q 'result?.1 as? HTTPURLResponse' "$SRC/TylerRestockClean147/Theme.swift"
