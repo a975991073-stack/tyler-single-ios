@@ -35,6 +35,7 @@ jobs:
           test -f "$SRC/project.yml"
           test -d "$SRC/TylerRestockClean147"
           python3 "$SRC/scripts/fix_swift_operators.py" "$SRC/TylerRestockClean147"
+          python3 "$SRC/scripts/check_result_builders.py" "$SRC/TylerRestockClean147"
           for d in "$SRC"/TylerRestockClean*; do
             [ -e "$d" ] || continue
             if [ "$(basename "$d")" != "TylerRestockClean147" ]; then
@@ -241,6 +242,9 @@ jobs:
           grep -q 'directPrintingLanes' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'directPrintingLanes' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.44 中转打印提速' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.44BuilderFix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.44BuilderFix' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          test "$(grep -c 'var querySkeletonCard' "$SRC/TylerRestockClean147/ContentView.swift")" = "1"
           if grep -B1 'func shareCrashLog' "$SRC/TylerRestockClean147/TabsView.swift" | grep -q '@ViewBuilder'; then echo 'shareCrashLog must not be @ViewBuilder'; exit 1; fi
           grep -q 'result?.1 as? HTTPURLResponse' "$SRC/TylerRestockClean147/Theme.swift"
           if grep -RInE 'trycloudflare|discoverTunnel|rendezvous|decryptDiscoveredToken|isTunnel|learnLan' --include='*.swift' "$SRC/TylerRestockClean147"; then
