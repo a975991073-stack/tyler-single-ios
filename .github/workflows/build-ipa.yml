@@ -277,6 +277,9 @@ jobs:
           grep -q 'v14.42.45Parity C15' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'TylerStarBadge' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'TylerStarBadge' "$SRC/TylerRestockClean147/ContentView.swift"
+          # chen gold T (white ugly): gradient + navy outline, relay deeper
+          grep -q 'tGradient' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'isRelay' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'desktopConn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'withRelayRetry' "$SRC/TylerRestockClean147/PrintService.swift"
           grep -q '全面对等安卓老板' "$SRC/TylerRestockClean147/TabsView.swift"
