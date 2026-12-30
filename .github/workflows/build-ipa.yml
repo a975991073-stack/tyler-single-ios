@@ -45,8 +45,8 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.47"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "229"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.48"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "230"' "$SRC/project.yml"
           grep -q 'v14.42.46NoLabel' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.47ImageCountAlign' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           if grep -q 'Text("银豹")' "$SRC/TylerRestockClean147/ContentView.swift"; then echo "title-bar label 银豹 must stay deleted"; exit 1; fi
@@ -56,6 +56,19 @@ jobs:
           grep -q 'timeoutIntervalForResource = 20' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.42.46Perf' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'builtPages' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.48AboutFix' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.48MenuTapFast: touch-down feedback in own tab-bar view, whole-cell hit area, leaving heavy page freezes, neighbour prebuild idle-deferred
+          grep -q 'v14.42.48MenuTapFast' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'struct TylerTabBarView' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'DragGesture(minimumDistance: 0)' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'pressedTab' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'freezeOnLeave: true' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'neighbourTokenBox' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q '+ 1.1 + Double(index) \* 0.6' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'weixin://dl/add?username=cyxdady' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '关于页简化，微信加好友跳转修正' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'LSApplicationQueriesSchemes: \[weixin\]' "$SRC/project.yml"
+          if grep -q 'https://u.wechat.com' "$SRC/TylerRestockClean147/TabsView.swift"; then echo "old WeChat QR universal link must stay deleted"; exit 1; fi
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
@@ -64,16 +77,16 @@ jobs:
           grep -q 'confirmScanPending' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'scanPendingSheet' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'continuous: false' "$SRC/TylerRestockClean147/StocktakeView.swift"
-          grep -q 'v14.42.28 盘点单扫弹窗' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.28SingleScan' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           grep -q 'v14.42.29LowRestock' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'syncLowRestock' "$SRC/TylerRestockClean147/StocktakeView.swift"
-          grep -q 'v14.42.29 盘点低库存一键补货' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.29LowRestock' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           # v14.42.30 final simplify markers
           grep -q 'v14.42.30FinalSimplify' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.30FinalSimplify' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.30FinalSimplify' "$SRC/TylerRestockClean147/ArsenalView.swift"
           grep -q 'v14.42.30FinalSimplify' "$SRC/TylerRestockClean147/PrintCardsView.swift"
-          grep -q 'v14.42.30 最终版合并' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.30FinalSimplify' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           # v14.42.31 stocktake three-fix markers
           grep -q 'v14.42.31Unseen500' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'stocktakeCategoryCount' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -81,7 +94,7 @@ jobs:
           grep -q 'v14.42.31PhotoReturn' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'photoChainEndTick' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.31PlaceholderBag' "$SRC/TylerRestockClean147/Models.swift"
-          grep -q 'v14.42.31 盘点三修' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.31PhotoReturn' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           grep -q 'syncGateNoImageConfirmed' "$SRC/TylerRestockClean147/StocktakeView.swift"
           # v14.42.32 suffix/contain unknown-barcode markers
           grep -q 'v14.42.32SuffixContain' "$SRC/TylerRestockClean147/PosPalAPI.swift"
@@ -102,9 +115,9 @@ jobs:
           grep -q 'v14.42.33PdfNameCn' "$SRC/TylerRestockClean147/RestockPDF.swift"
           grep -q 'v14.42.33LowSwitchInGate' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.33CategoryParent' "$SRC/TylerRestockClean147/SheetsView.swift"
-          grep -q 'v14.42.33 盘点防误清' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.33ClearSnapshot' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           grep -q 'func containHits' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'v14.42.32 修未知条码误弹新增' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.32SuffixContain' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           grep -q 'scanPendingLoading' "$SRC/TylerRestockClean147/StocktakeView.swift"
           if grep -q 'syncZeroUnscanned' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo "zero-unscanned toggle must stay deleted"; exit 1; fi
           # v14.42.35 price enlarge + product-name entity decode
@@ -112,7 +125,7 @@ jobs:
           grep -q 'v14.42.35PriceEntity' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'func decodedProductNameText' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'size: 24, weight: .heavy, design: .monospaced' "$SRC/TylerRestockClean147/SheetsView.swift"
-          grep -q 'v14.42.35 选机型售价放大+品名实体解码' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.35PriceEntity' "$SRC/TylerRestockClean147/SheetsView.swift" # .48 changelog simplified; code marker
           # v14.42.39 Worker relay (.37/.38 void): LAN first,
           # relay last, no tunnel/address-book/signature rotation
           grep -q 'v14.42.39Relay' "$SRC/TylerRestockClean147/PrintService.swift"
@@ -128,7 +141,7 @@ jobs:
           grep -q '局域网连不上' "$SRC/TylerRestockClean147/PrintService.swift"
           grep -q '中转连不上' "$SRC/TylerRestockClean147/PrintService.swift"
           grep -q '电脑配对地址（局域网/中转自动）' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.42.39 Worker中转' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.39Relay' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           # v14.42.40 unknown auto-resume + query skeleton + confirm pull-top
           grep -q 'v14.42.40UnknownAutoResume' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'resumeScannerAfterUnknown' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -141,7 +154,7 @@ jobs:
           grep -q 'querySkeletonBarcode' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'querySkeletonCard' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'fillQuerySkeletonPartial' "$SRC/TylerRestockClean147/PosPalAPI.swift"
-          grep -q 'v14.42.40 盘点未知自动续扫' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.40UnknownAutoResume' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           # v14.42.41 stocktake smooth: signature gates,
           # summary/badge only redraw on true change,
           # async image check, storage keys untouched
@@ -156,7 +169,7 @@ jobs:
           grep -q 'updateHistoryImages' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'photoRefreshQueued' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'finishPhotoRefresh' "$SRC/TylerRestockClean147/StocktakeView.swift"
-          grep -q 'v14.42.41 盘点卡顿同修' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.41StockSmooth' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           grep -q 'stocktakeSessionsV1' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'stocktakeActiveUidV1' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'stocktakeHistoryV1' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -179,7 +192,7 @@ jobs:
           grep -q 'func enqueueDelete' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'renameHistoryId' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'insertRemoteHistory' "$SRC/TylerRestockClean147/StocktakeView.swift"
-          grep -q 'v14.42.42 盘点历史同步电脑' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.42StockHistSync' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           # v14.42.42 restock photo cross-device: op carries
           # photoUrl+productId, desktop rows distribute them,
           # parallel prefetch into 50MB LRU cache, productId
@@ -197,7 +210,7 @@ jobs:
           grep -q 'static let maxBytes = 2 \* 1024 \* 1024 \* 1024' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'func trimToCap' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'shownImage' "$SRC/TylerRestockClean147/Theme.swift"
-          grep -q '补货图片跨端' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.42RestockPhotoSync' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           # v14.42.43 low-stock counted note + restock
           # PDF stock line (.42 occupied by hist sync)
           grep -q 'v14.42.43LowStockNote' "$SRC/TylerRestockClean147/Models.swift"
@@ -215,7 +228,7 @@ jobs:
           grep -q 'stockLineOf' "$SRC/TylerRestockClean147/RestockPDF.swift"
           grep -q '清单记录' "$SRC/TylerRestockClean147/RestockPDF.swift"
           grep -q 'func nameBlockHeight' "$SRC/TylerRestockClean147/RestockPDF.swift"
-          grep -q 'v14.42.43 盘点低库存备注带实盘数+补货PDF现有库存行' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.43LowStockNote' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
           # v14.42.43 same-version thumb cache: async 200px
           # thumb to desktop cache w/ persisted retry queue,
           # restock-only rate-limited prefetch + negative
@@ -235,7 +248,7 @@ jobs:
           grep -q 'imageNegativeCacheV1' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'func negativeBlocked' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '2 GB' "$SRC/TylerRestockClean147/Theme.swift"
-          grep -q '手机图片缓存上限2GB内存+磁盘合计' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.43ThumbCache2GB' "$SRC/TylerRestockClean147/Theme.swift" # .48 changelog simplified; code marker
           grep -q 'v14.42.43ViewBuilderFix' "$SRC/TylerRestockClean147/TabsView.swift"
           # v14.42.44 relay print fast: remembered route,
           # parallel healthz probe, shared session, lanes
@@ -250,7 +263,7 @@ jobs:
           grep -q 'DesktopTarget.session' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'directPrintingLanes' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'directPrintingLanes' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.42.44 中转打印提速' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.44RelayFast' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           grep -q 'v14.42.44BuilderFix' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.44BuilderFix' "$SRC/TylerRestockClean147/StocktakeView.swift"
           # v14.42.45 cutout/upload fast + PDF stock tight markers
@@ -259,7 +272,7 @@ jobs:
           grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
           grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           grep -q 'v14.42.45PdfStockTight' "$SRC/TylerRestockClean147/RestockPDF.swift"
-          grep -q 'v14.42.45 抠图上传提速' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/ScannerView.swift" # .48 changelog simplified; code marker
           grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/ScannerView.swift"
@@ -272,8 +285,8 @@ jobs:
           grep -q 'v14.42.45RecordLocalLarge' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.45RecordLocalLarge' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'diskOriginalData' "$SRC/TylerRestockClean147/Theme.swift"
-          grep -q '盘点未扫到实盘可点' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q '记录点图大图本地秒开' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45UnseenEdit' "$SRC/TylerRestockClean147/StocktakeView.swift" # .48 changelog simplified; code marker
+          grep -q 'v14.42.45RecordLocalLarge' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           grep -q 'TylerPressedButtonStyle' "$SRC/TylerRestockClean147/ContentView.swift"
           # v14.42.45 parity + T-star + 120Hz (C55)
           grep -q 'CADisableMinimumFrameDurationOnPhone: true' "$SRC/project.yml"
@@ -291,14 +304,14 @@ jobs:
           grep -q 'isRelay' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'desktopConn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'withRelayRetry' "$SRC/TylerRestockClean147/PrintService.swift"
-          grep -q '全面对等安卓老板' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45Parity' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           # v14.42.45 bounce: C30 indent / C24 no clear-all / B4 no ask-delete
           grep -q 'isChildCategory' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'parentUid' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           grep -q 'v14.42.45Parity C30' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.45Parity C24' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           ! grep -q '清空全部供货商' "$SRC/TylerRestockClean147/PrintCardsView.swift"
-          grep -q '导出后不弹删行同安卓现行' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'exportCanOfferDelete' "$SRC/TylerRestockClean147/TabsView.swift" # .48 changelog simplified; code marker
           # v14.42.45 compile fix: await str + split big views
           grep -q 'v14.42.45CompileFix' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
           grep -q 'v14.42.45CompileFix2' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -364,8 +377,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.47" || { echo "CFBundleShortVersionString must be 14.42.47, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "229" || { echo "CFBundleVersion must be 229, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.48" || { echo "CFBundleShortVersionString must be 14.42.48, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "230" || { echo "CFBundleVersion must be 230, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
