@@ -45,8 +45,8 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.44"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "226"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.45"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "227"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
@@ -244,6 +244,44 @@ jobs:
           grep -q 'v14.42.44 中转打印提速' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.44BuilderFix' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.44BuilderFix' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          # v14.42.45 cutout/upload fast + PDF stock tight markers
+          grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
+          grep -q 'v14.42.45CutoutUploadFast' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.45PdfStockTight' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'v14.42.45 抠图上传提速' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.45EntryMatrix' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.45CropTapFix' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.45CropTapFix' "$SRC/TylerRestockClean147/Theme.swift"
+          # v14.42.45 unseen actual edit + record local large markers
+          grep -q 'v14.42.45UnseenEdit' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'unseenRestockItem' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.45RecordLocalLarge' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.45RecordLocalLarge' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45RecordLocalLarge' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'diskOriginalData' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q '盘点未扫到实盘可点' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '记录点图大图本地秒开' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'TylerPressedButtonStyle' "$SRC/TylerRestockClean147/ContentView.swift"
+          # v14.42.45 parity + T-star + 120Hz (C55)
+          grep -q 'CADisableMinimumFrameDurationOnPhone: true' "$SRC/project.yml"
+          grep -q 'v14.42.45Parity A1' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'filterRestockImageGate' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.45Parity B4' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.45Parity B12' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.45Parity C1' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.45Parity C11' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.45Parity C15' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'TylerStarBadge' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'TylerStarBadge' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'desktopConn' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'withRelayRetry' "$SRC/TylerRestockClean147/PrintService.swift"
+          grep -q '全面对等安卓老板' "$SRC/TylerRestockClean147/TabsView.swift"
+          # restock popup preview must stay in-tree overlay, never a cover again
+          ! grep -q 'fullScreenCover(isPresented: $showCutoutPreview)' "$SRC/TylerRestockClean147/PrintCardsView.swift"
           test "$(grep -c 'var querySkeletonCard' "$SRC/TylerRestockClean147/ContentView.swift")" = "1"
           if grep -B1 'func shareCrashLog' "$SRC/TylerRestockClean147/TabsView.swift" | grep -q '@ViewBuilder'; then echo 'shareCrashLog must not be @ViewBuilder'; exit 1; fi
           grep -q 'result?.1 as? HTTPURLResponse' "$SRC/TylerRestockClean147/Theme.swift"
@@ -296,8 +334,11 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.44" || { echo "CFBundleShortVersionString must be 14.42.44, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "226" || { echo "CFBundleVersion must be 226, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.45" || { echo "CFBundleShortVersionString must be 14.42.45, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "227" || { echo "CFBundleVersion must be 227, got $BUILD_VERSION"; exit 1; }
+          HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
+          echo "CADisableMinimumFrameDurationOnPhone: $HZ"
+          test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
           STAGE="$RUNNER_TEMP/tyler-clean147-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
