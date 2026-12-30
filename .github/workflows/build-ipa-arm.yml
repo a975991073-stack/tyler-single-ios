@@ -363,8 +363,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.45" || { echo "CFBundleShortVersionString must be 14.42.45, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "227" || { echo "CFBundleVersion must be 227, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.46" || { echo "CFBundleShortVersionString must be 14.42.46, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "228" || { echo "CFBundleVersion must be 228, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
