@@ -45,9 +45,10 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.46"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "228"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.47"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "229"' "$SRC/project.yml"
           grep -q 'v14.42.46NoLabel' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.47ImageCountAlign' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           if grep -q 'Text("银豹")' "$SRC/TylerRestockClean147/ContentView.swift"; then echo "title-bar label 银豹 must stay deleted"; exit 1; fi
           if grep -q 'Text("电脑")' "$SRC/TylerRestockClean147/ContentView.swift"; then echo "title-bar label 电脑 must stay deleted"; exit 1; fi
           grep -q 'vCutoutRetry' "$SRC/TylerRestockClean147/ScannerView.swift"
@@ -363,8 +364,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.46" || { echo "CFBundleShortVersionString must be 14.42.46, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "228" || { echo "CFBundleVersion must be 228, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.47" || { echo "CFBundleShortVersionString must be 14.42.47, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "229" || { echo "CFBundleVersion must be 229, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
