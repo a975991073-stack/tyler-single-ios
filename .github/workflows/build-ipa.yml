@@ -44,8 +44,8 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.33"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "215"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.34"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "216"' "$SRC/project.yml"
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
           grep -q 'CFBundleVersion: $(CURRENT_PROJECT_VERSION)' "$SRC/project.yml"
           grep -q 'NSFaceIDUsageDescription' "$SRC/project.yml"
@@ -90,6 +90,7 @@ jobs:
           grep -q 'v14.42.33StockPdfSort' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.33SupplierNewPage' "$SRC/TylerRestockClean147/RestockPDF.swift"
           grep -q 'v14.42.33PdfNameCn' "$SRC/TylerRestockClean147/RestockPDF.swift"
+          grep -q 'v14.42.33LowSwitchInGate' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.33CategoryParent' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'v14.42.33 盘点防误清' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'func containHits' "$SRC/TylerRestockClean147/PosPalAPI.swift"
