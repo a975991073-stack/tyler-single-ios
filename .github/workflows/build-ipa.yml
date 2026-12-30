@@ -226,6 +226,8 @@ jobs:
           grep -q 'func negativeBlocked' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '2 GB' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '手机图片缓存上限2GB内存+磁盘合计' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.43ViewBuilderFix' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -B1 'func shareCrashLog' "$SRC/TylerRestockClean147/TabsView.swift" | grep -q '@ViewBuilder'; then echo 'shareCrashLog must not be @ViewBuilder'; exit 1; fi
           grep -q 'result?.1 as? HTTPURLResponse' "$SRC/TylerRestockClean147/Theme.swift"
           if grep -RInE 'trycloudflare|discoverTunnel|rendezvous|decryptDiscoveredToken|isTunnel|learnLan' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Tunnel/address-book code must stay deleted (relay only)"; exit 1
