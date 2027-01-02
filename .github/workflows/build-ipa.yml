@@ -45,7 +45,7 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.69"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.73"' "$SRC/project.yml"
           # v14.42.55 low-stock manual pick: shared picker both
           # sheets, counted desc stable, default all, listed grey
           grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -65,9 +65,9 @@ jobs:
           if grep -q 'syncConfirmLowToggle' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo 'old toggle-only low block must stay replaced by shared picker'; exit 1; fi
           grep -q 'enum TylerNotify' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '相册是有限访问' "$SRC/TylerRestockClean147/ScannerView.swift"
-          grep -q 'CURRENT_PROJECT_VERSION: "250"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "254"' "$SRC/project.yml"
           # v14.42.55UIPolish: navy/gold dress pass, version
-          # now 14.42.69/250 (assertions above must match
+          # now 14.42.73/254 (assertions above must match
           # zip project.yml exactly -- no stale build number)
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -152,10 +152,11 @@ jobs:
           # whitelist, case/whitespace never matter
           # (pack == PACK); kept ONLY for query
           # failure / product not found / no baseline,
-          # never for a unit name. True kept rows get
-          # per-row manual choices on the aggregate
-          # page （未到回清单/已到剔除/替代不要/先留着，
-          # default 先留）, one bottom confirm.
+          # never for a unit name. True kept rows on
+          # the aggregate page only show 留着
+          # (v14.42.71AggregateKeptOnly supersedes the
+          # .69 four manual choices there), confirm
+          # leaves them pending as-is.
           # Low-stock +24 default stays EACH-only.
           grep -q 'v14.42.69UnitNoWhitelist' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'v14.42.69UnitNoWhitelist' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
@@ -173,12 +174,19 @@ jobs:
           grep -q '已到剔除' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q '替代不要' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q '先留着' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q '逐件手动选（默认先留着' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'func aggregateManualButton' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'func setAggregateManualDecision' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'row.manualDecision = match.manualDecision' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.71AggregateKeptOnly' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '确认后：留着，原样留待盘' "$SRC/TylerRestockClean147/TabsView.swift"
+          # .72 keptReasonLabel supersedes the .71
+          # TabsView literals: reason labels live in
+          # Models.swift now (商品查不到/无基准 · 留着).
+          grep -q '商品查不到 · 留着' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '无基准 · 留着' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'row.manualDecision = ""' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'func aggregateManualButton' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'aggregate four manual buttons must stay removed (.71 kept-only)'; exit 1; fi
+          if grep -q 'func setAggregateManualDecision' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'aggregate manual decision setter must stay removed (.71 kept-only)'; exit 1; fi
+          if grep -q 'row.manualDecision = match.manualDecision' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'aggregate apply must not carry a manual choice (.71 kept-only)'; exit 1; fi
           if grep -q 'unitUnproven' "$SRC/TylerRestockClean147/Models.swift" "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'unit-unproven manual gate must stay removed'; exit 1; fi
-          if grep -q '留等续批（查不到先保留' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'kept rows must offer manual choices, not a label'; exit 1; fi
+          if grep -q '留等续批（查不到先保留' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'stale kept-row label copy'; exit 1; fi
           grep -q 'static func unitsMatch' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'struct RestockStockRead' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'var currentUnit' "$SRC/TylerRestockClean147/Models.swift"
@@ -190,6 +198,128 @@ jobs:
           if grep -q '单位不是EACH/PACK/BOX等不自动判定' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'stale non-EACH About copy'; exit 1; fi
           if grep -q 'MARKETING_VERSION: "14.42.64"' "$SRC/project.yml"; then echo 'stale 14.42.64 marketing version'; exit 1; fi
           if grep -q 'CURRENT_PROJECT_VERSION: "245"' "$SRC/project.yml"; then echo 'stale 245 build number'; exit 1; fi
+          # v14.42.70UndoRound + v14.42.70Partial-
+          # Substitute: after aggregate confirm (or a
+          # round with nothing unfinished) bottom
+          # 「撤销本轮」 restores the whole round,
+          # supplier by supplier, batches in reverse
+          # apply order （续批 before original) reusing
+          # single-batch undo; restored batches skip
+          # on retry, failures named per supplier.
+          # Partial rows carry 「替代不要了」 directly
+          # on the aggregate product row (no detail
+          # sheet), mutually exclusive with 留等,
+          # counts recount live, one bottom confirm.
+          grep -q 'v14.42.70UndoRound' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.70UndoRound' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.70PartialSubstitute' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '撤销本轮（整批恢复）' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'func undoAggregateRound' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'func recordAppliedBatch' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'appliedBatchIds' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'undoneBatchIds' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'appliedBatchIds.reversed()' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'aggregateConfirmedOnce' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'canUndoRound' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '已撤销本轮' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '撤销本轮没全成功' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '替代不要了' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '已选·替代不要了' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '确认后：替代不要了，整行剔除' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'func toggleAggregateSubstitute' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'groups\[g\].rows\[r\].partialKept = false' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'groups\[g\].rows\[r\].substitute = false' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '聚合盘点撤销本轮+部分替代直选' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'MARKETING_VERSION: "14.42.69"' "$SRC/project.yml"; then echo 'stale 14.42.69 marketing version'; exit 1; fi
+          if grep -q 'CURRENT_PROJECT_VERSION: "250"' "$SRC/project.yml"; then echo 'stale 250 build number'; exit 1; fi
+          # v14.42.71AggregateKeptOnly +
+          # v14.42.71AggregateSkip: true kept rows
+          # （查不到/查询失败/无基准） only show 留着
+          # on the aggregate page, no four manual
+          # buttons, never forced; confirm leaves
+          # all-kept groups unapplied pending as-is,
+          # mixed kept rows kept qty/base unchanged.
+          # Partial 留等/替代 row controls stay, every
+          # unit found judges directly. Bottom before
+          # confirm is 先不盘 + 确认全部落账 (dismiss
+          # only, unfinished zero落账）; after confirm
+          # 完成, 撤销本轮 kept.
+          grep -q 'v14.42.71AggregateKeptOnly' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.71AggregateSkip' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '聚合页留着+先不盘' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '先不盘，未操作完不落账' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'aggregateConfirmedOnce' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '撤销本轮（整批恢复）' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '替代不要了' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '取消勾选·留等' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q '先不处理 · 完成' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'aggregate bottom must read 先不盘 before confirm (.71)'; exit 1; fi
+          if grep -q 'MARKETING_VERSION: "14.42.70"' "$SRC/project.yml"; then echo 'stale 14.42.70 marketing version'; exit 1; fi
+          if grep -q 'CURRENT_PROJECT_VERSION: "251"' "$SRC/project.yml"; then echo 'stale 251 build number'; exit 1; fi
+          # v14.42.72AggregateKeptReason: aggregate
+          # kept rows name the reason on the row --
+          # 查询失败 (network/login expired/backend),
+          # 商品查不到 (deleted/barcode changed/
+          # mismatch), 无基准 (normal, never lumped
+          # into 查不到; found product only). Only
+          # 留着, confirm leaves pending as-is, judge
+          # again when checkable, no forced four
+          # choices. Old unit names never fake a
+          # not-found: every unit judges. Found
+          # product with unreadable stock throws as
+          # 查询失败, never fake 商品查不到.
+          grep -q 'v14.42.72AggregateKeptReason' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'v14.42.72AggregateKeptReason' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.72AggregateKeptReason' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'var keptReason' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'keptReasonLabel' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '查询失败 · 留着' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '商品查不到 · 留着' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '无基准 · 留着' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '网络/登录失效/后台没回' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '已删/条码变了/' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '正常留待盘，不算查不到' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '聚合查不到原因分类' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '商品查到了但库存没读到' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          if grep -q '没查成 · 留着' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'vague aggregate kept label must stay replaced by reason (.72)'; exit 1; fi
+          if grep -q 'func aggregateManualButton' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'aggregate four manual buttons must stay removed (.72 kept-only)'; exit 1; fi
+          if grep -q 'MARKETING_VERSION: "14.42.71"' "$SRC/project.yml"; then echo 'stale 14.42.71 marketing version'; exit 1; fi
+          if grep -q 'CURRENT_PROJECT_VERSION: "252"' "$SRC/project.yml"; then echo 'stale 252 build number'; exit 1; fi
+          # v14.42.73NewButtonDesign: visual only,
+          # framework/function/empty-card/image
+          # untouched. New aggregate + single-preview
+          # buttons share one size system: row choices
+          # (替代不要了/取消勾选·留等/manual four)
+          # equal-width 44pt, spacing 10, selected =
+          # deep-navy gradient + gold edge/tick,
+          # unselected = semantic tint wash; 留着 is a
+          # flat full-width 44pt status bar, never a
+          # button; bottom 确认全部落账/撤销本轮/
+          # 先不盘/完成 one 52pt height. Product-card
+          # 新增商品 square beside the image: gold +
+          # main visual, white 新增商品, small gold T,
+          # thin gold edge, micro highlight, watermark
+          # plus (dark horizontal bar) removed, still
+          # 94x94 same as the image, image unshrunk.
+          grep -q 'v14.42.73NewButtonDesign' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.73NewButtonDesign' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.73NewButtonDesign' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'enum TylerNewButton' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'static let rowHeight: CGFloat = 44' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'static let bottomHeight: CGFloat = 52' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'static let spacing: CGFloat = 10' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'struct TylerChoiceButtonStyle' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'struct TylerBottomButtonStyle' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'struct TylerKeptLabel' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'TylerChoiceButtonStyle(' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'TylerBottomButtonStyle(' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'TylerKeptLabel()' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '新增按钮统一设计' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'frame(width: 94, height: 94)' "$SRC/TylerRestockClean147/ContentView.swift"
+          if grep -q 'size: 76, weight: .bold' "$SRC/TylerRestockClean147/ContentView.swift"; then echo 'watermark plus (dark bar) must stay removed (.73)'; exit 1; fi
+          if grep -q 'minHeight: 36' "$SRC/TylerRestockClean147/TabsView.swift"; then echo '36pt new-button tap height must stay gone (.73, min 44)'; exit 1; fi
+          if grep -q 'minHeight: 38' "$SRC/TylerRestockClean147/TabsView.swift"; then echo '38pt new-button tap height must stay gone (.73, min 44)'; exit 1; fi
+          if grep -q 'MARKETING_VERSION: "14.42.72"' "$SRC/project.yml"; then echo 'stale 14.42.72 marketing version'; exit 1; fi
+          if grep -q 'CURRENT_PROJECT_VERSION: "253"' "$SRC/project.yml"; then echo 'stale 253 build number'; exit 1; fi
           # v14.42.67AggregateResult (chen定版聚合页,
           # overrides .66 查看全显/一家家点): one
           # aggregate page, four verdict boxes, every
@@ -709,8 +839,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.69" || { echo "CFBundleShortVersionString must be 14.42.69, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "250" || { echo "CFBundleVersion must be 250, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.73" || { echo "CFBundleShortVersionString must be 14.42.73, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "254" || { echo "CFBundleVersion must be 254, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
