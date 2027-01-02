@@ -45,7 +45,7 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.73"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.74"' "$SRC/project.yml"
           # v14.42.55 low-stock manual pick: shared picker both
           # sheets, counted desc stable, default all, listed grey
           grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -65,9 +65,9 @@ jobs:
           if grep -q 'syncConfirmLowToggle' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo 'old toggle-only low block must stay replaced by shared picker'; exit 1; fi
           grep -q 'enum TylerNotify' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '相册是有限访问' "$SRC/TylerRestockClean147/ScannerView.swift"
-          grep -q 'CURRENT_PROJECT_VERSION: "254"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "255"' "$SRC/project.yml"
           # v14.42.55UIPolish: navy/gold dress pass, version
-          # now 14.42.73/254 (assertions above must match
+          # now 14.42.74/255 (assertions above must match
           # zip project.yml exactly -- no stale build number)
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -284,7 +284,7 @@ jobs:
           if grep -q 'func aggregateManualButton' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'aggregate four manual buttons must stay removed (.72 kept-only)'; exit 1; fi
           if grep -q 'MARKETING_VERSION: "14.42.71"' "$SRC/project.yml"; then echo 'stale 14.42.71 marketing version'; exit 1; fi
           if grep -q 'CURRENT_PROJECT_VERSION: "252"' "$SRC/project.yml"; then echo 'stale 252 build number'; exit 1; fi
-          # v14.42.73NewButtonDesign: visual only,
+          # v14.42.74NewButtonDesign: visual only,
           # framework/function/empty-card/image
           # untouched. New aggregate + single-preview
           # buttons share one size system: row choices
@@ -300,9 +300,9 @@ jobs:
           # thin gold edge, micro highlight, watermark
           # plus (dark horizontal bar) removed, still
           # 94x94 same as the image, image unshrunk.
-          grep -q 'v14.42.73NewButtonDesign' "$SRC/TylerRestockClean147/Theme.swift"
-          grep -q 'v14.42.73NewButtonDesign' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q 'v14.42.73NewButtonDesign' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'v14.42.74NewButtonDesign' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.74NewButtonDesign' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.74NewButtonDesign' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'enum TylerNewButton' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'static let rowHeight: CGFloat = 44' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'static let bottomHeight: CGFloat = 52' "$SRC/TylerRestockClean147/Theme.swift"
@@ -839,8 +839,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.73" || { echo "CFBundleShortVersionString must be 14.42.73, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "254" || { echo "CFBundleVersion must be 254, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.74" || { echo "CFBundleShortVersionString must be 14.42.74, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "255" || { echo "CFBundleVersion must be 254, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
