@@ -45,8 +45,18 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.48"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "230"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.49"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "231"' "$SRC/project.yml"
+          grep -q 'v14.42.49RestockGateLocal' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.49RestockGateLocal' "$SRC/TylerRestockClean147/PrintCardsView.swift"
+          grep -q 'v14.42.49OtherOpLog' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q '查看其他人操作记录' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.49AuditPresetRole' "$SRC/TylerRestockClean147/ArsenalView.swift"
+          grep -q 'v14.42.49AuditEditReturn' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.49AuditGateFile' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.49AuditRenameSelf' "$SRC/TylerRestockClean147/PosPalAPI.swift"
+          grep -q 'v14.42.49AuditVersionCache' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q '成功确认后再加入补货' "$SRC/TylerRestockClean147/TabsView.swift"; then echo "restock gate must not wait for upload confirm"; exit 1; fi
           grep -q 'v14.42.46NoLabel' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.47ImageCountAlign' "$SRC/TylerRestockClean147/PosPalAPI.swift"
           if grep -q 'Text("银豹")' "$SRC/TylerRestockClean147/ContentView.swift"; then echo "title-bar label 银豹 must stay deleted"; exit 1; fi
@@ -64,9 +74,9 @@ jobs:
           grep -q 'builtPages' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.48AboutFix' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'weixin://dl/add?username=cyxdady' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q '关于页简化，微信加好友跳转修正' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '拍了图直接加入补货' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'weixin://dl/add?username=cyxdady' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q '关于页简化，微信加好友跳转修正' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '拍了图直接加入补货' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'LSApplicationQueriesSchemes: \[weixin\]' "$SRC/project.yml"
           if grep -q 'https://u.wechat.com' "$SRC/TylerRestockClean147/TabsView.swift"; then echo "old WeChat QR universal link must stay deleted"; exit 1; fi
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
@@ -377,8 +387,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.48" || { echo "CFBundleShortVersionString must be 14.42.48, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "230" || { echo "CFBundleVersion must be 230, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.49" || { echo "CFBundleShortVersionString must be 14.42.49, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "231" || { echo "CFBundleVersion must be 231, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
