@@ -45,7 +45,7 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.78"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.79"' "$SRC/project.yml"
           # v14.42.55 low-stock manual pick: shared picker both
           # sheets, counted desc stable, default all, listed grey
           grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -65,9 +65,9 @@ jobs:
           if grep -q 'syncConfirmLowToggle' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo 'old toggle-only low block must stay replaced by shared picker'; exit 1; fi
           grep -q 'enum TylerNotify' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '相册是有限访问' "$SRC/TylerRestockClean147/ScannerView.swift"
-          grep -q 'CURRENT_PROJECT_VERSION: "259"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "260"' "$SRC/project.yml"
           # v14.42.55UIPolish: navy/gold dress pass, version
-          # now 14.42.78/259 (assertions above must match
+          # now 14.42.79/260 (assertions above must match
           # zip project.yml exactly -- no stale build number)
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -387,7 +387,7 @@ jobs:
           grep -q 'frame(width: 94, height: 94)' "$SRC/TylerRestockClean147/ContentView.swift"
           if grep -q 'MARKETING_VERSION: "14.42.76"' "$SRC/project.yml"; then echo 'stale 14.42.76 marketing version'; exit 1; fi
           if grep -q 'CURRENT_PROJECT_VERSION: "257"' "$SRC/project.yml"; then echo 'stale 257 build number'; exit 1; fi
-          # v14.42.78AggregateAudit2: done-group
+          # v14.42.79AggregateAudit2: done-group
           # partial second step (stock rose after
           # the split / kept became partial: new
           # split resolved, no unseen续批 left),
@@ -395,7 +395,7 @@ jobs:
           # round, summary counts align (placeholder
           # named apart), counts wrap not truncate,
           # row picks lock during undo.
-          grep -q 'v14.42.78AggregateAudit2' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.79AggregateAudit2' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'func resolveDonePartialSplit' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'func resolveSplitBatch' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q '家明细没拉到' "$SRC/TylerRestockClean147/TabsView.swift"
@@ -921,7 +921,7 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.78" || { echo "CFBundleShortVersionString must be 14.42.78, got $SHORT_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.79" || { echo "CFBundleShortVersionString must be 14.42.79, got $SHORT_VERSION"; exit 1; }
           test "$BUILD_VERSION" = "259" || { echo "CFBundleVersion must be 259, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
