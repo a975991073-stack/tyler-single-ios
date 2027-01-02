@@ -48,6 +48,7 @@ jobs:
           grep -q 'MARKETING_VERSION: "14.42.51"' "$SRC/project.yml"
           grep -q 'CURRENT_PROJECT_VERSION: "233"' "$SRC/project.yml"
           grep -q 'v14.42.51PlainZero' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.51MenuInstant' "$SRC/TylerRestockClean147/ContentView.swift"
           if grep -rq 'design: .monospaced' "$SRC/TylerRestockClean147" --include='*.swift'; then echo 'slashed-zero SF Mono design must stay removed'; exit 1; fi
           grep -q 'v14.42.50PhotoBg' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
           grep -q 'com.tyler.restock.photo-bg' "$SRC/TylerRestockClean147/PosPalAPI2.swift"
