@@ -45,7 +45,7 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.56"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.58"' "$SRC/project.yml"
           # v14.42.55 low-stock manual pick: shared picker both
           # sheets, counted desc stable, default all, listed grey
           grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -61,13 +61,13 @@ jobs:
           grep -q '未选跳过' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q '+24' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q '$0.offset < $1.offset' "$SRC/TylerRestockClean147/StocktakeView.swift"
-          grep -q '按实盘大到小列出，默认全部勾选' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '按实盘大到小列出，有图且单位EACH的默认全部勾选' "$SRC/TylerRestockClean147/TabsView.swift"
           if grep -q 'syncConfirmLowToggle' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo 'old toggle-only low block must stay replaced by shared picker'; exit 1; fi
           grep -q 'enum TylerNotify' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '相册是有限访问' "$SRC/TylerRestockClean147/ScannerView.swift"
-          grep -q 'CURRENT_PROJECT_VERSION: "238"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "240"' "$SRC/project.yml"
           # v14.42.55UIPolish: navy/gold dress pass, version
-          # stays 14.42.56/238 (assertions above must match
+          # now 14.42.58/240 (assertions above must match
           # zip project.yml exactly -- no stale build number)
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -75,6 +75,71 @@ jobs:
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'v14.42.56TypeCheck' "$SRC/TylerRestockClean147/StocktakeView.swift"
           grep -q 'v14.42.56TypeCheck' "$SRC/TylerRestockClean147/TabsView.swift"
+          # v14.42.57BatchMerge: one pending batch per supplier
+          # on the desktop (append new, keep old, same-barcode
+          # qty latest, checked untouched); v14.42.58AuditFix
+          # baseline = export-time fresh stock (kept-old
+          # labelled when not found), copy/About synced,
+          # navy/gold and old-desktop paths unchanged. The
+          # v14.42.56TypeCheck splits above must stay (no revert).
+          grep -q 'v14.42.57BatchMerge' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.57BatchMerge' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '同供货商只留一待盘批次' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '同条码数量按最新、基准按本次导出现查' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '已核销的不受影响' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '已存上的不会重复叠加' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '批次合并需新版桌面' "$SRC/TylerRestockClean147/TabsView.swift" # .57 About changelog
+          grep -q '入库自动盘点审计修复' "$SRC/TylerRestockClean147/TabsView.swift" # .58 About changelog
+          if grep -q 'MARKETING_VERSION: "14.42.57"' "$SRC/project.yml"; then echo 'stale 14.42.57 marketing version'; exit 1; fi
+          if grep -q 'CURRENT_PROJECT_VERSION: "239"' "$SRC/project.yml"; then echo 'stale 239 build number'; exit 1; fi
+          # v14.42.58AuditFix: detail-on-tap (summary list),
+          # export fresh baseline + kept-old label, rowId,
+          # non-EACH unit kept unjudged, unchecked arrived
+          # kept, empty stock unknown, low-pick no-photo/
+          # unit/switch/already-listed, crop fine-rotate,
+          # permission guide once.
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'v14.42.58AuditFix' "$SRC/TylerRestockClean147/ContentView.swift"
+          grep -q 'func loadRestockBatchDetail' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q '/api/restock-batch/detail?batchId=' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'summaryItemCount' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'displayItemCount' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '0行绝不确认归档' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '"baseStockFresh"' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'keptOldNotFound' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'exportFresh' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q '"rowId": row.id' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q '"rowId": row.item.rowId' "$SRC/TylerRestockClean147/PosPalAPI3.swift"
+          grep -q 'enum RestockUnitKind' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q 'unitIsSinglePiece' "$SRC/TylerRestockClean147/Models.swift"
+          grep -q '没有换算系数' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '取消勾选到货行保留批次不回清单' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '空库存不当0' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'lowRowLocked' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'lowRestockPickSeeded' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'preservedLowRestock' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '无图先传图' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'limitedPhotoGuideShownV58' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.58CheckAll' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'struct RestockAutoCheckAllSheet' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '一键核查全部（' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '查完直接盘掉落账' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '留待盘' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '批次刚变过，留待盘未动' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '全是保留行（查不到/无基准/' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '查不到，留待盘未动' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '之后单独点这一家' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '落账失败，留待盘未动' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q '撤销这次' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'func checkGroup' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'func applyGroup' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q '基准按最早' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'baseline-earliest copy must stay replaced by export-fresh'; exit 1; fi
+          if grep -q 'clean.isEmpty ? "0" : clean' "$SRC/TylerRestockClean147/PosPalAPI3.swift"; then echo 'empty stock must not read 0'; exit 1; fi
           grep -q 'struct TylerCheckBox' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'struct TylerLimitedPhotoGuide' "$SRC/TylerRestockClean147/ScannerView.swift"
           if grep -q 'UIAlertController' "$SRC/TylerRestockClean147/ScannerView.swift"; then echo 'limited-photo guide must stay custom navy/gold, no system alert'; exit 1; fi
@@ -500,8 +565,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.56" || { echo "CFBundleShortVersionString must be 14.42.56, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "238" || { echo "CFBundleVersion must be 238, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.58" || { echo "CFBundleShortVersionString must be 14.42.58, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "240" || { echo "CFBundleVersion must be 240, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
