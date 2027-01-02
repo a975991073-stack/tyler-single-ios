@@ -45,7 +45,7 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.59"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.60"' "$SRC/project.yml"
           # v14.42.55 low-stock manual pick: shared picker both
           # sheets, counted desc stable, default all, listed grey
           grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -65,9 +65,9 @@ jobs:
           if grep -q 'syncConfirmLowToggle' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo 'old toggle-only low block must stay replaced by shared picker'; exit 1; fi
           grep -q 'enum TylerNotify' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q '相册是有限访问' "$SRC/TylerRestockClean147/ScannerView.swift"
-          grep -q 'CURRENT_PROJECT_VERSION: "241"' "$SRC/project.yml"
+          grep -q 'CURRENT_PROJECT_VERSION: "242"' "$SRC/project.yml"
           # v14.42.55UIPolish: navy/gold dress pass, version
-          # now 14.42.59/241 (assertions above must match
+          # now 14.42.60/242 (assertions above must match
           # zip project.yml exactly -- no stale build number)
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/StocktakeView.swift"
@@ -127,6 +127,8 @@ jobs:
           grep -q 'limitedPhotoGuideShownV58' "$SRC/TylerRestockClean147/ScannerView.swift"
           grep -q 'v14.42.58CheckAll' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'v14.42.59TypeCheck' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.60ArchiveDetail' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'RestockArchivedBatchDetailSheet' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'struct RestockAutoCheckAllSheet' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q '一键核查全部（' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q '查完直接盘掉落账' "$SRC/TylerRestockClean147/TabsView.swift"
@@ -566,8 +568,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.59" || { echo "CFBundleShortVersionString must be 14.42.59, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "241" || { echo "CFBundleVersion must be 241, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.60" || { echo "CFBundleShortVersionString must be 14.42.60, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "242" || { echo "CFBundleVersion must be 242, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
