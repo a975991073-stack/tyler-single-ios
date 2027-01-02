@@ -45,8 +45,38 @@ jobs:
           if [ -d "$SRC/TylerRestock" ]; then
             echo "Stale TylerRestock/ tree inside zip"; exit 1
           fi
-          grep -q 'MARKETING_VERSION: "14.42.53"' "$SRC/project.yml"
-          grep -q 'CURRENT_PROJECT_VERSION: "235"' "$SRC/project.yml"
+          grep -q 'MARKETING_VERSION: "14.42.55"' "$SRC/project.yml"
+          # v14.42.55 low-stock manual pick: shared picker both
+          # sheets, counted desc stable, default all, listed grey
+          grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.55LowPick' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'func lowRestockItems' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'func lowRestockPicker' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'func lowAlreadyListed' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'lowRestockSelectedIds' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'lowPickedIds' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '已选 ' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '全不选' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '已在清单' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '未选跳过' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '+24' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '$0.offset < $1.offset' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q '按实盘大到小列出，默认全部勾选' "$SRC/TylerRestockClean147/TabsView.swift"
+          if grep -q 'syncConfirmLowToggle' "$SRC/TylerRestockClean147/StocktakeView.swift"; then echo 'old toggle-only low block must stay replaced by shared picker'; exit 1; fi
+          grep -q 'enum TylerNotify' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q '相册是有限访问' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'CURRENT_PROJECT_VERSION: "237"' "$SRC/project.yml"
+          # v14.42.55UIPolish: navy/gold dress pass, version
+          # stays 14.42.55/237 (assertions above must match
+          # zip project.yml exactly -- no stale build number)
+          grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/TabsView.swift"
+          grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/StocktakeView.swift"
+          grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/ScannerView.swift"
+          grep -q 'v14.42.55UIPolish' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'struct TylerCheckBox' "$SRC/TylerRestockClean147/Theme.swift"
+          grep -q 'struct TylerLimitedPhotoGuide' "$SRC/TylerRestockClean147/ScannerView.swift"
+          if grep -q 'UIAlertController' "$SRC/TylerRestockClean147/ScannerView.swift"; then echo 'limited-photo guide must stay custom navy/gold, no system alert'; exit 1; fi
+          if grep -q 'checkmark.square.fill' "$SRC/TylerRestockClean147/TabsView.swift"; then echo 'auto-check tick must stay TylerCheckBox'; exit 1; fi
           grep -q 'v14.42.51PlainZero' "$SRC/TylerRestockClean147/Theme.swift"
           grep -q 'v14.42.51MenuInstant' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.52CropMove' "$SRC/TylerRestockClean147/ScannerView.swift"
@@ -148,9 +178,9 @@ jobs:
           grep -q 'builtPages' "$SRC/TylerRestockClean147/ContentView.swift"
           grep -q 'v14.42.48AboutFix' "$SRC/TylerRestockClean147/TabsView.swift"
           grep -q 'weixin://dl/add?username=cyxdady' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q '入库自动盘点：补货页分段页签' "$SRC/TylerRestockClean147/TabsView.swift" # .53 About changelog
+          grep -q '盘点低库存手动选择' "$SRC/TylerRestockClean147/TabsView.swift" # .55 About changelog
           grep -q 'weixin://dl/add?username=cyxdady' "$SRC/TylerRestockClean147/TabsView.swift"
-          grep -q '入库自动盘点：补货页分段页签' "$SRC/TylerRestockClean147/TabsView.swift" # .53 About changelog
+          grep -q '盘点低库存手动选择' "$SRC/TylerRestockClean147/TabsView.swift" # .55 About changelog
           grep -q 'LSApplicationQueriesSchemes: \[weixin\]' "$SRC/project.yml"
           if grep -q 'https://u.wechat.com' "$SRC/TylerRestockClean147/TabsView.swift"; then echo "old WeChat QR universal link must stay deleted"; exit 1; fi
           grep -q 'CFBundleShortVersionString: $(MARKETING_VERSION)' "$SRC/project.yml"
@@ -419,9 +449,16 @@ jobs:
             echo "ntfy address book must stay deleted from PrintService"; exit 1
           fi
           grep -q 'Tyler军火库 Tyler Arsenal' "$SRC/TylerRestockClean147/SheetsView.swift"
-          if grep -RInE '\.alert\(|confirmationDialog|UIAlertController' --include='*.swift' --exclude='TylerRestockApp.swift' "$SRC/TylerRestockClean147"; then
+          if grep -RInE '\.alert\(|confirmationDialog' --include='*.swift' --exclude='TylerRestockApp.swift' "$SRC/TylerRestockClean147"; then
             echo "System alert must stay deleted (handsome sheets only)"; exit 1
           fi
+          # v14.42.55UIPolish: limited-photo guide is a custom
+          # navy/gold card over the picker; no system alert left
+          # outside the crash-log in TylerRestockApp.swift
+          if grep -RIn 'UIAlertController' --include='*.swift' --exclude='TylerRestockApp.swift' "$SRC/TylerRestockClean147"; then
+            echo "UIAlertController outside crash-log (limited guide is custom navy/gold since v14.42.55UIPolish)"; exit 1
+          fi
+          grep -q 'TylerLimitedPhotoGuide' "$SRC/TylerRestockClean147/ScannerView.swift"
           if grep -RInE 'CLOUD_PRIV|BEGIN (EC )?PRIVATE KEY' --include='*.swift' "$SRC/TylerRestockClean147"; then
             echo "Signing private key material inside zip"; exit 1
           fi
@@ -461,8 +498,8 @@ jobs:
           SHORT_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
           BUILD_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "Bundle version: $SHORT_VERSION ($BUILD_VERSION)"
-          test "$SHORT_VERSION" = "14.42.53" || { echo "CFBundleShortVersionString must be 14.42.53, got $SHORT_VERSION"; exit 1; }
-          test "$BUILD_VERSION" = "235" || { echo "CFBundleVersion must be 235, got $BUILD_VERSION"; exit 1; }
+          test "$SHORT_VERSION" = "14.42.55" || { echo "CFBundleShortVersionString must be 14.42.55, got $SHORT_VERSION"; exit 1; }
+          test "$BUILD_VERSION" = "237" || { echo "CFBundleVersion must be 237, got $BUILD_VERSION"; exit 1; }
           HZ=$(/usr/libexec/PlistBuddy -c 'Print :CADisableMinimumFrameDurationOnPhone' "$APP/Info.plist" || echo missing)
           echo "CADisableMinimumFrameDurationOnPhone: $HZ"
           test "$HZ" = "true" || { echo "120Hz plist key missing in Bundle"; exit 1; }
