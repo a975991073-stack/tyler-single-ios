@@ -142,7 +142,7 @@ jobs:
           grep -q 'v14.42.35PriceEntity' "$SRC/TylerRestockClean147/Models.swift"
           grep -q 'v14.42.35PriceEntity' "$SRC/TylerRestockClean147/SheetsView.swift"
           grep -q 'func decodedProductNameText' "$SRC/TylerRestockClean147/Models.swift"
-          grep -q 'size: 24, weight: .heavy, design: .monospaced' "$SRC/TylerRestockClean147/SheetsView.swift"
+          grep -q 'size: 24, weight: .heavy, design: .default).monospacedDigit()' "$SRC/TylerRestockClean147/SheetsView.swift" # v14.42.51PlainZero: enlarged price, plain zero (was design: .monospaced slashed zero)
           grep -q 'v14.42.35PriceEntity' "$SRC/TylerRestockClean147/SheetsView.swift" # .48 changelog simplified; code marker
           # v14.42.39 Worker relay (.37/.38 void): LAN first,
           # relay last, no tunnel/address-book/signature rotation
